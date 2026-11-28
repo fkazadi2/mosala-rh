@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mosala RH — logiciel de gestion RH et de paie conforme au droit congolais (SMIG 2026, CNSS, IPR, INPP, ONEM). Démonstration avec données fictives.">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Mosala RH</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* Layout: application shell — sidebar d'encre cobalt + espace de travail clair; accent cuivre (Katanga) réservé aux montants clés */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --surface-2:#f6f8fc; --ink:#101a30; --muted:#5d6883; --line:#e1e6ef;
+  --brand:#16357a; --brand-2:#2457c5; --brand-soft:#e7eefc; --copper:#b4612a; --copper-soft:#f8ebe0;
+  --good:#1d8657; --good-soft:#e3f4ec; --warn:#b77408; --warn-soft:#fbf1dc; --bad:#c03737; --bad-soft:#fbe6e6;
+  --side-bg:#0d1d42; --side-ink:#c3cde6; --side-hi:#ffffff; --side-line:#1e3063;
+  --shadow:0 1px 2px rgba(16,26,48,.05),0 6px 20px rgba(16,26,48,.06);
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif; --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:14px; --kuba:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.1'%3E%3Cpath d='M16 2 30 16 16 30 2 16z' stroke-opacity='.07'/%3E%3Cpath d='M16 9 23 16 16 23 9 16z' stroke-opacity='.05'/%3E%3Cpath d='M0 0 5 5M32 0 27 5M0 32 5 27M32 32 27 27' stroke-opacity='.06'/%3E%3C/g%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a111f; --surface:#111a2c; --surface-2:#16213a; --ink:#e6ebf6; --muted:#94a1bf; --line:#233150;
+  --brand:#9db9ff; --brand-2:#6f97ff; --brand-soft:#1a2a50; --copper:#e5925a; --copper-soft:#3a2617;
+  --good:#45c08a; --good-soft:#123326; --warn:#e4a940; --warn-soft:#3a2c10; --bad:#f07373; --bad-soft:#3d1a1a;
+  --side-bg:#070e1d; --side-ink:#9fadcc; --side-hi:#ffffff; --side-line:#18264a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0a111f; --surface:#111a2c; --surface-2:#16213a; --ink:#e6ebf6; --muted:#94a1bf; --line:#233150;
+  --brand:#9db9ff; --brand-2:#6f97ff; --brand-soft:#1a2a50; --copper:#e5925a; --copper-soft:#3a2617;
+  --good:#45c08a; --good-soft:#123326; --warn:#e4a940; --warn-soft:#3a2c10; --bad:#f07373; --bad-soft:#3d1a1a;
+  --side-bg:#070e1d; --side-ink:#9fadcc; --side-hi:#ffffff; --side-line:#18264a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--brand-2)}
+:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;border-radius:6px}
+
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
+.side{background:var(--kuba),linear-gradient(180deg,var(--side-bg),color-mix(in srgb,var(--side-bg) 85%,#1b3a85));color:var(--side-ink);padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,#e9a06a,#9c4f1d);display:grid;place-items:center;box-shadow:0 6px 18px rgba(201,110,52,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.logo-mark svg{width:24px;height:24px}
+.logo b{display:block;color:var(--side-hi);font-family:var(--f-display);font-size:17px;letter-spacing:-.01em}
+.logo small{font-size:11px;color:var(--side-ink);opacity:.8}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;opacity:.55;padding:14px 10px 6px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--side-ink);white-space:nowrap}
+.nav button:hover{background:rgba(255,255,255,.06);color:var(--side-hi)}
+.nav button{position:relative}
+.nav button[aria-current="page"]{background:linear-gradient(90deg,rgba(229,146,90,.16),rgba(255,255,255,.05));color:var(--side-hi)}
+.nav button[aria-current="page"]::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e5925a}
+@media (max-width:900px){.nav button[aria-current="page"]::before{left:10px;right:10px;top:auto;bottom:0;width:auto;height:2px}}
+.nav button[aria-current="page"] svg{color:#e5925a}
+.nav button:focus-visible{outline:2px solid #6f97ff}
+.nav svg{width:18px;height:18px;flex:none}
+.nav .badge{margin-left:auto;background:#e5925a;color:#1b0f05;font-size:11px;font-weight:700;border-radius:20px;padding:0 7px;line-height:18px}
+.side-foot{margin-top:auto;border-top:1px solid var(--side-line);padding:14px 8px 0;font-size:12px;display:flex;gap:10px;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;background:var(--brand-soft);color:var(--brand)}
+.side-foot .avatar{background:#22397a;color:#fff}
+.side-foot b{color:var(--side-hi);display:block;font-size:13px}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.company{display:flex;flex-direction:column;min-width:0}
+.company b{font-family:var(--f-display);font-size:15px}
+.company span{font-size:12px;color:var(--muted)}
+.top-right{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip-period{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip-period i{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--surface)}
+.rate{font-size:12px;color:var(--muted)}
+
+.content{padding-block:26px 60px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px;max-width:1440px;width:100%}
+.page-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.page-head h1{font-size:26px;font-weight:700}
+.page-head p{margin:4px 0 0;color:var(--muted);max-width:70ch}
+.page-head .actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--brand-2)}
+.btn.primary{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.copper{background:var(--copper);border-color:var(--copper);color:#fff}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn.ghost-good{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
+.btn.ghost-bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.btn svg{width:16px;height:16px}
+
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g-2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,26,48,.06),0 14px 34px rgba(16,26,48,.1)}
+.tbl-wrap{margin:0 -20px;padding:0 20px}
+.card h3{font-size:14.5px;font-weight:600}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-head .sub{color:var(--muted);font-size:12px}
+.card-head .right{margin-left:auto}
+.kpi{display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.spark{position:absolute;right:14px;top:16px;width:84px;height:30px;opacity:.95}
+.kpi .lbl{padding-right:92px}
+.kpi .lbl{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
+.kpi .lbl svg{width:15px;height:15px;color:var(--brand-2)}
+.kpi .val{font-family:var(--f-display);font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.kpi .val small{font-size:13px;font-weight:500;color:var(--muted);margin-left:4px}
+.kpi .foot{font-size:12px;color:var(--muted)}
+.kpi.feature{background:var(--kuba),radial-gradient(120% 140% at 100% 0%,#2a55b8 0%,transparent 55%),linear-gradient(150deg,#0d1d42,#1b3a85);border-color:transparent;color:#fff}
+.kpi.feature .lbl,.kpi.feature .foot{color:#c6d2f0}
+.kpi.feature .lbl svg{color:#f0a36c}
+.kpi.feature .val small{color:#c6d2f0}
+.up{color:var(--good);font-weight:600}.down{color:var(--bad);font-weight:600}
+.kpi.feature .up{color:#7fe0b2}
+.chart-box{position:relative;height:270px}
+.chart-box.sm{height:220px}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.info{background:var(--brand-soft);color:var(--brand-2)}
+.pill.neutral{background:var(--surface-2);color:var(--muted)}
+.pill.copper{background:var(--copper-soft);color:var(--copper)}
+
+.tbl-wrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:var(--surface-2)}
+tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;background:var(--surface-2)}
+.who{display:flex;align-items:center;gap:10px}
+.who b{display:block;font-weight:600}
+.who span{font-size:12px;color:var(--muted)}
+
+.alerts{display:flex;flex-direction:column;gap:10px}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.alert .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.alert .ic svg{width:16px;height:16px}
+.alert b{display:block;font-size:13px}
+.alert span{font-size:12px;color:var(--muted)}
+.ic.good{background:var(--good-soft);color:var(--good)}.ic.warn{background:var(--warn-soft);color:var(--warn)}.ic.bad{background:var(--bad-soft);color:var(--bad)}.ic.info{background:var(--brand-soft);color:var(--brand-2)}.ic.copper{background:var(--copper-soft);color:var(--copper)}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.input,.select{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 11px;font-size:13px;min-width:0}
+.input:focus,.select:focus{outline:2px solid var(--brand-2);outline-offset:0;border-color:transparent}
+.search{flex:1 1 220px;max-width:340px}
+
+/* drawer & modal */
+.scrim{position:fixed;inset:0;background:rgba(8,14,30,.45);z-index:40;display:flex;justify-content:flex-end}
+.drawer{width:min(520px,100%);height:100%;background:var(--surface);overflow-y:auto;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px;box-shadow:-10px 0 40px rgba(0,0,0,.2);animation:slide .22s ease-out}
+.modal-wrap{justify-content:center;align-items:center;padding:16px}
+.modal{width:min(640px,100%);max-height:92vh;overflow-y:auto;background:var(--surface);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px;animation:pop .18s ease-out}
+@keyframes slide{from{transform:translateX(30px);opacity:.4}}
+@keyframes pop{from{transform:scale(.97);opacity:.4}}
+.x{margin-left:auto;border:0;background:var(--surface-2);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.dl div span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.dl div b{font-weight:600}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:9px 12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--brand-2);border-color:var(--brand-2)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.field .hint{font-size:11.5px;color:var(--muted)}
+.field .err{font-size:12px;color:var(--bad);font-weight:600}
+.full{grid-column:1/-1}
+
+.toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));right:max(22px,env(safe-area-inset-right,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-weight:600;font-size:13px;z-index:60;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;animation:pop .2s ease-out;max-width:calc(100% - 44px)}
+
+/* payroll breakdown */
+.breakdown{display:flex;flex-direction:column}
+.bd-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.bd-row span:first-child{color:var(--muted)}
+.bd-row.total{border-bottom:0;border-top:2px solid var(--ink);margin-top:6px;padding-top:12px;font-weight:700;font-size:15px}
+.bd-row.total span:first-child{color:var(--ink)}
+.bd-row .neg{color:var(--bad)}
+.bd-sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--brand-2);font-weight:700;margin-top:14px}
+.netbox{background:var(--copper-soft);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.netbox span{font-size:12px;color:var(--copper);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.netbox b{font-family:var(--f-display);font-size:30px;color:var(--copper);letter-spacing:-.02em}
+.netbox small{color:var(--muted);font-size:13px}
+
+/* bulletin */
+.slip-wrap{overflow-x:auto}
+.slip{background:#fff;color:#141a26;width:820px;max-width:none;margin:0 auto;padding:36px 40px;border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.12);font-size:12.5px;border:1px solid #e3e6ec}
+.slip h2{font-size:19px;color:#16357a}
+.slip-head{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #16357a;padding-bottom:16px}
+.slip-head .co b{font-family:var(--f-display);font-size:16px;color:#16357a}
+.slip-head .co div{color:#4b5568;font-size:11.5px}
+.slip-title{text-align:right}
+.slip-title span{display:inline-block;margin-top:6px;background:#f8ebe0;color:#9c4f1d;font-weight:700;padding:4px 10px;border-radius:4px;font-size:12px}
+.slip-ids{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 18px;padding:16px 0;border-bottom:1px solid #e3e6ec}
+.slip-ids span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#6a7385}
+.slip-ids b{font-weight:600}
+.slip table{font-size:12px;margin-top:14px}
+.slip th{color:#4b5568;border-bottom:1.5px solid #16357a;font-size:10.5px}
+.slip td{border-bottom:1px solid #eceef3;padding:7px 10px}
+.slip td:first-child{white-space:normal}
+.slip tr.sub td{background:#f4f6fa;font-weight:700;color:#16357a;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px}
+.slip-net{display:flex;justify-content:space-between;align-items:center;margin-top:16px;background:#16357a;color:#fff;border-radius:6px;padding:14px 18px}
+.slip-net b{font-family:var(--f-display);font-size:22px}
+.slip-net small{display:block;color:#c6d2f0;font-size:11px}
+.slip-words{margin-top:10px;font-style:italic;color:#4b5568}
+.slip-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px;font-size:11px;color:#4b5568}
+.slip-foot .box{border:1px solid #e3e6ec;border-radius:6px;padding:10px}
+.slip-foot .box b{display:block;color:#141a26;font-size:12px;margin-bottom:4px}
+.sign{height:58px;border:1px dashed #c9ced8;border-radius:6px;margin-top:6px;display:grid;place-items:center;color:#9aa2b1;font-size:10.5px}
+.stamp{width:94px;height:94px;border:2.5px solid rgba(36,87,197,.55);border-radius:50%;display:grid;place-items:center;text-align:center;color:rgba(36,87,197,.7);font-weight:800;font-size:9px;letter-spacing:.06em;transform:rotate(-12deg);line-height:1.25;padding:8px}
+
+/* attendance heatmap */
+.heat{border-collapse:separate;border-spacing:3px;font-size:11px}
+.heat td,.heat th{padding:0;border:0;text-transform:none;letter-spacing:0}
+.heat th{font-weight:600;color:var(--muted);text-align:center;font-size:10.5px;padding-bottom:4px}
+.heat td.nm{padding-right:10px;font-size:12px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.cell{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-size:10px;font-weight:700}
+.c-P{background:var(--good-soft);color:var(--good)}
+.c-R{background:var(--warn-soft);color:var(--warn)}
+.c-A{background:var(--bad-soft);color:var(--bad)}
+.c-M{background:#efe6fb;color:#7346b8}
+.c-C{background:var(--brand-soft);color:var(--brand-2)}
+:root[data-theme="dark"] .c-M{background:#2a1f42;color:#b896f0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .c-M{background:#2a1f42;color:#b896f0}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend .cell{width:14px;height:14px;font-size:0}
+
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:200px}
+.col h4{margin:0;font-size:12.5px;display:flex;justify-content:space-between;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.cand{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:4px}
+.cand b{font-size:13px}
+.cand span{font-size:12px;color:var(--muted)}
+.score{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+.score i{display:block;height:100%;background:var(--copper)}
+
+.bar-h{display:flex;flex-direction:column;gap:11px}
+.bar-h .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(50px,1fr) auto;gap:12px;align-items:center;font-size:12.5px}
+.bar-h .track{height:9px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+.bar-h .fill{height:100%;background:var(--brand-2);border-radius:6px}
+.bar-h .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.src{font-size:12.5px;color:var(--muted)}
+.src li{margin-bottom:6px}
+.note{font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.demo-flag{font-size:11px;font-weight:700;background:var(--copper-soft);color:var(--copper);padding:3px 8px;border-radius:6px;letter-spacing:.04em}
+
+/* tour & aide */
+.tour-btn{border-color:color-mix(in srgb,var(--copper) 45%,var(--line));color:var(--copper)}
+.welcome{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--copper-soft);border:1px solid color-mix(in srgb,var(--copper) 30%,transparent);border-radius:var(--r);padding:14px 16px}
+.welcome-ic{width:40px;height:40px;border-radius:10px;background:var(--copper);color:#fff;display:grid;place-items:center;flex:none}
+.welcome-ic svg{width:22px;height:22px}
+.welcome b{display:block;font-family:var(--f-display);font-size:15px}
+.welcome span{color:var(--muted);font-size:13px}
+.welcome>div:nth-child(2){flex:1 1 280px;min-width:0}
+.welcome-act{display:flex;gap:8px;flex-wrap:wrap}
+.tour-catch{position:fixed;inset:0;z-index:69}
+.tour-hole{position:fixed;z-index:70;border-radius:12px;box-shadow:0 0 0 9999px rgba(6,12,28,.6);outline:2px solid #e5925a;outline-offset:3px;pointer-events:none;transition:all .28s ease}
+.tour-pop{position:fixed;z-index:71;width:min(370px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border-radius:14px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px;transition:top .28s ease,left .28s ease}
+.tour-pop .step{font-size:11.5px;font-weight:700;color:var(--copper);text-transform:uppercase;letter-spacing:.08em}
+.tour-pop h3{font-size:17px}
+.tour-pop p{margin:0;color:var(--muted);font-size:13.5px}
+.tour-pop .dots{display:flex;gap:4px;flex-wrap:wrap}
+.tour-pop .dots i{width:16px;height:4px;border-radius:3px;background:var(--line)}
+.tour-pop .dots i.on{background:var(--copper)}
+.tour-pop .row{display:flex;gap:8px;align-items:center;margin-top:4px}
+.tour-pop .row .sp{flex:1}
+.linkbtn{border:0;background:none;color:var(--muted);font-weight:600;cursor:pointer;padding:6px 4px;font-size:13px}
+.help-hero{background:var(--kuba),radial-gradient(90% 140% at 100% 0%,rgba(229,146,90,.35),transparent 55%),linear-gradient(150deg,#0d1d42,#1b3a85);color:#fff;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.help-hero h1{font-size:26px}
+.help-hero p{margin:0;color:#c6d2f0;max-width:62ch}
+.help-search{display:flex;gap:10px;flex-wrap:wrap}
+.help-search input{flex:1 1 260px;border:0;border-radius:10px;padding:12px 14px;font-size:14px;background:#fff;color:#101a30;min-width:0}
+.guides{grid-template-columns:repeat(4,minmax(0,1fr))}
+.guide{display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.guide:hover{border-color:var(--brand-2)}
+.guide .gi{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-2)}
+.guide .gi svg{width:18px;height:18px}
+.guide b{font-family:var(--f-display);font-size:14.5px}
+.guide span{color:var(--muted);font-size:12.5px}
+.guide em{font-style:normal;font-size:12px;font-weight:600;color:var(--copper);margin-top:auto}
+.faq-cat{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--brand-2);font-weight:700;margin:18px 0 6px}
+.faq-cat:first-child{margin-top:0}
+details.faq{border-bottom:1px solid var(--line)}
+details.faq summary{cursor:pointer;list-style:none;padding:13px 30px 13px 0;font-weight:600;position:relative}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";position:absolute;right:4px;top:10px;font-size:20px;color:var(--muted);font-weight:400}
+details.faq[open] summary::after{content:"−"}
+details.faq div{padding:0 0 14px;color:var(--muted);max-width:75ch}
+details.faq div b{color:var(--ink)}
+.lex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.lex div{padding:10px 0;border-bottom:1px dashed var(--line)}
+.lex b{display:block;font-family:var(--f-display)}
+.lex span{color:var(--muted);font-size:12.5px}
+.contact{display:flex;flex-direction:column;gap:10px}
+.contact .ln{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--surface-2);border-radius:10px;font-size:13px;flex-wrap:wrap}
+.contact .ln b{user-select:all}
+@media (max-width:1180px){.guides{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.guides,.lex{grid-template-columns:minmax(0,1fr)}.help-hero{padding:20px}}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g-2,.g-3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;padding:12px 0 8px;gap:12px;overflow:visible;flex-wrap:wrap}
+  .logo{padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .nav{flex-direction:row;overflow-x:auto;width:100%;padding:0 max(16px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px));gap:4px;scrollbar-width:none}
+  .nav-label,.side-foot{display:none}
+  .top,.content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .top{position:static}
+  .g-2e{grid-template-columns:minmax(0,1fr)}
+  .bar-h .row{grid-template-columns:minmax(0,1.3fr) minmax(40px,1fr) auto}
+}
+@media (max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}.form,.dl{grid-template-columns:minmax(0,1fr)}.page-head h1{font-size:22px}}
+#view>*{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+#view>*:nth-child(2){animation-delay:.04s}#view>*:nth-child(3){animation-delay:.08s}#view>*:nth-child(4){animation-delay:.12s}#view>*:nth-child(5){animation-delay:.16s}
+@keyframes rise{from{opacity:.55;transform:translateY(8px)}}
+.page-head h1{position:relative}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--copper);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.eyebrow::before{content:"";width:18px;height:2px;background:var(--copper);border-radius:2px}
+.gsearch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 10px;flex:1 1 200px;max-width:300px;min-width:0}
+.gsearch svg{width:16px;height:16px;color:var(--muted);flex:none}
+.gsearch input{border:0;background:transparent;padding:8px 0;font-size:13px;flex:1;min-width:0}
+.gsearch input:focus{outline:none}
+.gsearch:focus-within{border-color:var(--brand-2);box-shadow:0 0 0 3px var(--brand-soft)}
+.gsearch kbd{font:600 11px var(--f-body);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px;line-height:18px}
+.iconbtn{position:relative;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.iconbtn svg{width:18px;height:18px}
+.iconbtn i{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--copper);box-shadow:0 0 0 2px var(--surface)}
+@media (max-width:1180px){.rate{display:none}}
+@media (max-width:560px){.gsearch kbd{display:none}.gsearch{max-width:none;order:5;flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <aside class="side">
+    <div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M12 7.5 16.5 12 12 16.5 7.5 12z" fill="#fff" fill-opacity=".9"/></svg></div><div><b>Mosala RH</b><small>Gestion RH &amp; Paie · RDC</small></div></div>
+    <nav class="nav" id="nav" aria-label="Modules"></nav>
+    <div class="side-foot"><div class="avatar">EM</div><div><b>Esther Mwamba</b>Directrice RH</div></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="company"><b>Lualaba Logistics &amp; Mining SA</b><span>Kinshasa · Gombe — <span class="demo-flag">DÉMO · DONNÉES FICTIVES</span></span></div>
+      <label class="gsearch" for="gsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="gsearch" type="search" placeholder="Rechercher un salarié, un matricule…" aria-label="Rechercher un salarié"><kbd>/</kbd></label>
+      <div class="top-right">
+        <button class="btn sm tour-btn" data-act="tour" data-tour="tour-btn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg>Visite guidée</button>
+        <div class="chip-period"><i></i>Paie de novembre 2026</div>
+        <div class="seg" role="group" aria-label="Devise d'affichage" data-tour="cur">
+          <button id="cur-cdf" aria-pressed="true">CDF</button><button id="cur-usd" aria-pressed="false">USD</button>
+        </div>
+        <span class="rate num" id="rate-lbl"></span>
+        <button class="iconbtn" data-act="notif" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i></i></button>
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+<div id="layer"></div>
+<div id="tour"></div>
+
+<script>
+/* =========================================================
+   PARAMÈTRES LÉGAUX (RDC) — modifiables dans « Paramètres »
+   ========================================================= */
+const P = {
+  smigJour: 21500,          // Décret n° 25/22 du 30 mai 2025, Annexe II (dès la paie de janvier 2026)
+  joursMois: 26,            // Art. 7 du décret : mensuel = journalier × 26
+  tauxUSD: 2300,            // Hypothèse : CDF pour 1 USD (taux indicatif BCC, à actualiser)
+  cnssSal: 0.05,            // Pension — part salariale
+  cnssPension: 0.05, cnssFamille: 0.065, cnssRisques: 0.015, // Part patronale = 13 %
+  onem: 0.002,              // ONEM — employeur
+  iere: 0.25,               // IERE — expatriés, à charge employeur
+  logementPct: 0.30,        // Hypothèse : indemnité de logement = 30 % du salaire de base
+  reducFamille: 0.02, reducMax: 9, plafondIPR: 0.30,
+  bareme: [ // Barème annuel IPR (CDF) — ramené au mois
+    {de:0, a:1944000, t:0.03},
+    {de:1944000, a:21600000, t:0.15},
+    {de:21600000, a:43200000, t:0.30},
+    {de:43200000, a:Infinity, t:0.40}
+  ]
+};
+const inppRate = n => n <= 50 ? 0.03 : n <= 300 ? 0.02 : 0.01;
+const smigMois = () => P.smigJour * P.joursMois;
+const allocEnfantMois = () => Math.round(P.smigJour / 27 * P.joursMois);
+
+/* Grille catégorielle (taux journaliers, Annexe II — tension 1 à 10) */
+const GRILLE = {
+  MO:["Manœuvre ordinaire",21500], ML:["Manœuvre lourd",24940], TS:["Travailleur spécialisé",28595],
+  SQ1:["Semi-qualifié E1",33110], SQ2:["Semi-qualifié E2",38270], SQ3:["Semi-qualifié E3",44290],
+  Q1:["Qualifié E1",50955], Q2:["Qualifié E2",58910], HQ:["Hautement qualifié",68155],
+  M1:["Maîtrise E1",78690], M2:["Maîtrise E2",90730], M3:["Maîtrise E3",104920], M4:["Maîtrise E4",121260],
+  C1:["Cadre de collaboration E1",139965], C2:["Cadre de collaboration E2",161680], C3:["Cadre de collaboration E3",186620], C4:["Cadre de collaboration E4",215000],
+  HC:["Cadre de direction (hors grille)",0]
+};
+
+/* =========================================================
+   DONNÉES FICTIVES
+   ========================================================= */
+let seed = 20261128; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const PEOPLE = [["Jean-Pierre","Mukendi Kabongo","M"],["Grâce","Kalonji Mbuyi","F"],["Luc","Vandermeersch","M"],["Esther","Mwamba Ngoy","F"],["Christian","Ilunga Kasongo","M"],["Ruth","Kasongo Mujinga","F"],["Didier","Lukusa Tshimanga","M"],["Nadège","Mbombo Kapinga","F"],["Héritier","Kabamba Nkulu","M"],["Sarah","Nzuzi Makiese","F"],["Trésor","Mbala Lutete","M"],["Divine","Lutete Nsimba","F"],["Junior","Kanku Mulumba","M"],["Chantal","Ngalula Tshibola","F"],["Blaise","Katumba Mwanza","M"],["Rachel","Mujinga Kabeya","F"],["Fiston","Ngoy Kyungu","M"],["Merveille","Kapinga Ntumba","F"],["Glody","Banza Kalenga","M"],["Prisca","Mayele Bokungu","F"],["Serge","Mutombo Lumbala","M"],["Jolie","Mbuyi Kanyinda","F"],["Arsène","Kalala Mbayo","M"],["Gloire","Nsimba Diambu","M"],["Doris","Kiese Matondo","F"],["Patrick","Bokele Lokwa","M"],["Mireille","Ekofo Bompaka","F"],["Cédric","Mbikayi Tshiala","M"],["Falonne","Mavungu Phaka","F"],["Hervé","Kitenge Mwepu","M"],["Rebecca","Masika Kavira","F"],["Olivier","Kambale Paluku","M"],["Josué","Mumbere Kasereka","M"],["Anitha","Kahindo Vihamba","F"],["Benjamin","Lokondo Iyeli","M"],["Clarisse","Bahati Furaha","F"],["Dieumerci","Mpia Bolamba","M"],["Exaucé","Tshilombo Kabasele","M"],["Lydie","Ntumba Kalombo","F"],["Papy","Kayembe Ngandu","M"],["Marie-Claire","Mukeba Mbelu","F"],["Rodrigue","Nkongolo Bukasa","M"],["Gracia","Mwika Kitwa","F"],["Samuel","Kahenga Mukonkole","M"],["Odette","Nyembo Kalumba","F"],["Rajesh","Menon","M"]];
+const D = {DG:"Direction Générale",FIN:"Finance & Comptabilité",RH:"Ressources Humaines",OPS:"Opérations",LOG:"Logistique",COM:"Commercial",IT:"Informatique",SEC:"Sécurité & Services"};
+const ROLES = [
+ ["Directeur Général","DG","Kinshasa","HC",21000000],["Directrice Administrative et Financière","FIN","Kinshasa","HC",14500000],["Directeur des Opérations Minières","OPS","Kolwezi","HC",17500000],["Directrice des Ressources Humaines","RH","Kinshasa","HC",12500000],
+ ["Chef de site","OPS","Lubumbashi","C4",1.3],["Chef comptable","FIN","Kinshasa","C3",1.15],["Responsable logistique","LOG","Matadi","C3",1.1],["Chargée de paie","RH","Kinshasa","C1",1.1],
+ ["Ingénieur des mines","OPS","Kolwezi","C2",1.2],["Juriste d'entreprise","DG","Kinshasa","C2",1.05],["Superviseur entrepôt","LOG","Matadi","M3",1.1],["Comptable","FIN","Kinshasa","Q2",1.15],
+ ["Technicien de maintenance","OPS","Kolwezi","Q1",1.1],["Assistante de direction","DG","Kinshasa","HQ",1.1],["Chef d'équipe production","OPS","Kolwezi","M2",1.05],["Gestionnaire RH","RH","Lubumbashi","M1",1.1],
+ ["Chauffeur poids lourd","LOG","Matadi","SQ2",1.1],["Commerciale grands comptes","COM","Kinshasa","M4",1],["Mécanicien engins","OPS","Kolwezi","Q2",1],["Responsable commerciale","COM","Kinshasa","C3",1],
+ ["Agent de sécurité","SEC","Kolwezi","TS",1],["Caissière","FIN","Lubumbashi","SQ3",1.05],["Électricien industriel","OPS","Lubumbashi","Q1",1.05],["Magasinier","LOG","Matadi","SQ1",1.05],
+ ["Réceptionniste","DG","Kinshasa","SQ2",1],["Chef de la sécurité","SEC","Kolwezi","M3",1],["Analyste financière","FIN","Kinshasa","C1",1],["Opérateur de chargeuse","OPS","Kolwezi","SQ3",1.1],
+ ["Agente d'entretien","SEC","Kinshasa","MO",1],["Technicien réseau","IT","Kinshasa","Q2",1.1],["Infirmière de site","SEC","Goma","HQ",1],["Agent logistique","LOG","Goma","SQ1",1],
+ ["Chauffeur","LOG","Goma","SQ1",1],["Assistante commerciale","COM","Goma","Q1",1],["Manœuvre lourd","OPS","Kolwezi","ML",1],["Comptable fournisseurs","FIN","Kinshasa","HQ",1],
+ ["Manœuvre","OPS","Kolwezi","MO",1],["Développeur","IT","Kinshasa","C1",1.15],["Chargée de recrutement","RH","Kinshasa","M2",1],["Agent de sécurité","SEC","Lubumbashi","TS",1],
+ ["Contrôleuse de gestion","FIN","Kinshasa","C2",1.05],["Soudeur","OPS","Lubumbashi","Q1",1],["Commerciale terrain","COM","Lubumbashi","M1",1],["Responsable HSE","OPS","Kolwezi","C3",1.1],
+ ["Assistante logistique","LOG","Matadi","SQ3",1],["Responsable des Systèmes d'Information","IT","Kinshasa","HC",13800000]
+];
+const CONTRATS = {12:["CDD","2027-05-31"],16:["CDD","2027-08-31"],23:["CDD","2027-03-31"],27:["CDD","2027-06-30"],31:["CDD","2027-02-28"],32:["CDD","2026-12-31"],34:["CDD","2027-01-15"],36:["CDD","2027-04-30"],44:["CDD","2027-09-30"],37:["Essai","2027-01-05"],38:["Essai","2027-02-01"]};
+const HIRE_FIXED = {37:"2026-07-06",38:"2026-08-03",32:"2025-12-01",34:"2025-07-16"};
+const BANKS = ["Rawbank","Equity BCDC","TMB","Ecobank RDC","Access Bank RDC","M-Pesa","Orange Money","Airtel Money"];
+
+const EMPS = PEOPLE.map((p, i) => {
+  const r = ROLES[i];
+  const cat = r[3];
+  const base = cat === "HC" ? r[4] : Math.round(GRILLE[cat][1] * 26 * r[4] / 100) * 100;
+  const y = 2011 + Math.floor(rnd() * 15), m = 1 + Math.floor(rnd() * 12);
+  const hire = HIRE_FIXED[i] || `${Math.min(y,2025)}-${String(m).padStart(2,"0")}-${String(1+Math.floor(rnd()*27)).padStart(2,"0")}`;
+  const c = CONTRATS[i] || ["CDI", null];
+  const expat = i === 2 || i === 45;
+  const lowCat = ["MO","ML","TS","SQ1","SQ2","SQ3","Q1","Q2"].includes(cat);
+  const hs = lowCat && rnd() < .55 ? Math.floor(4 + rnd() * 14) : 0;
+  const enfants = expat ? (i === 2 ? 2 : 1) : Math.floor(rnd() * 6);
+  return {
+    id: "LLM-" + String(1001 + i), prenom: p[0], nom: p[1], sexe: p[2], poste: r[0], dept: r[1], site: r[2], cat, base,
+    hire, contrat: c[0], fin: c[1], enfants, marie: rnd() < .68 || enfants > 2, expat,
+    nat: i === 2 ? "Belge" : i === 45 ? "Indienne" : "Congolaise",
+    hs, prime: cat === "HC" ? 0 : (rnd() < .35 ? Math.round(base * (0.05 + rnd() * .1) / 1000) * 1000 : 0),
+    transportJour: cat === "HC" ? 0 : [2500,3000,3500,4000,5000][Math.floor(rnd()*5)],
+    avance: rnd() < .15 ? Math.round(base * .2 / 5000) * 5000 : 0,
+    banque: pick(BANKS), tel: "+243 " + pick(["81","82","84","85","89","97","99"]) + " " + (100 + Math.floor(rnd()*899)) + " " + (1000 + Math.floor(rnd()*8999)),
+    cnss: "CNSS-" + (1000000 + Math.floor(rnd() * 8999999)),
+    pris: Math.floor(rnd() * 11)
+  };
+});
+const fullName = e => `${e.prenom} ${e.nom}`;
+const initials = e => (e.prenom[0] + e.nom[0]).toUpperCase();
+const byName = n => EMPS.find(e => e.prenom === n);
+
+const LEAVES = [
+  {e:"Ruth", type:"Congé annuel", du:"2026-12-07", au:"2026-12-18", j:10, statut:"En attente", motif:"Congé annuel 2026"},
+  {e:"Junior", type:"Congé de circonstance", du:"2026-12-03", au:"2026-12-05", j:3, statut:"En attente", motif:"Mariage civil"},
+  {e:"Mireille", type:"Congé annuel", du:"2026-12-22", au:"2027-01-09", j:15, statut:"En attente", motif:"Fêtes de fin d'année à Mbandaka"},
+  {e:"Rebecca", type:"Congé de maternité", du:"2026-11-02", au:"2027-02-07", j:84, statut:"Approuvé", motif:"14 semaines de congé de maternité"},
+  {e:"Glody", type:"Maladie", du:"2026-11-23", au:"2026-11-25", j:3, statut:"Approuvé", motif:"Certificat médical — Clinique Ngaliema"},
+  {e:"Cédric", type:"Congé annuel", du:"2026-11-16", au:"2026-11-20", j:5, statut:"Approuvé", motif:"Congé annuel"},
+  {e:"Hervé", type:"Congé de circonstance", du:"2026-11-26", au:"2026-11-27", j:2, statut:"Approuvé", motif:"Décès d'un parent"},
+  {e:"Gloire", type:"Congé annuel", du:"2026-12-14", au:"2026-12-23", j:8, statut:"Refusé", motif:"Période d'inventaire annuel"}
+];
+
+/* Présences : jours ouvrés du 2 au 27 novembre 2026 */
+const DAYS = []; for (let d = 2; d <= 27; d++) { const dt = new Date(2026, 10, d); if (dt.getDay() !== 0 && dt.getDay() !== 6) DAYS.push(d); }
+const ATT = {};
+EMPS.forEach(e => {
+  ATT[e.id] = DAYS.map(d => {
+    const lv = LEAVES.find(l => byName(l.e) === e && l.statut === "Approuvé" && new Date(l.du) <= new Date(2026,10,d) && new Date(l.au) >= new Date(2026,10,d));
+    if (lv) return lv.type === "Maladie" ? "M" : "C";
+    const x = rnd(); return x < .905 ? "P" : x < .962 ? "R" : x < .985 ? "A" : "M";
+  });
+});
+
+const RECRU = [
+  {s:"Candidatures", n:"Aimé Kabwe", p:"Ingénieur géologue · Kolwezi", sc:62},{s:"Candidatures", n:"Bénédicte Lunda", p:"Comptable junior · Kinshasa", sc:55},{s:"Candidatures", n:"Christelle Mbo", p:"Technicienne HSE · Lubumbashi", sc:58},{s:"Candidatures", n:"Davin Kalume", p:"Chauffeur poids lourd · Matadi", sc:49},
+  {s:"Présélection", n:"Emmanuel Shabani", p:"Ingénieur géologue · Kolwezi", sc:74},{s:"Présélection", n:"Fanny Bolingo", p:"Comptable junior · Kinshasa", sc:71},{s:"Présélection", n:"Godefroid Amisi", p:"Chauffeur poids lourd · Matadi", sc:68},
+  {s:"Entretien", n:"Huguette Kalombo", p:"Ingénieur géologue · Kolwezi", sc:85},{s:"Entretien", n:"Isaac Mpoyi", p:"Technicien HSE · Lubumbashi", sc:79},
+  {s:"Offre", n:"Jonathan Lufungula", p:"Comptable junior · Kinshasa", sc:88},
+  {s:"Embauché", n:"Kevine Nzita", p:"Assistante RH · Kinshasa", sc:91}
+];
+
+/* =========================================================
+   MOTEUR DE PAIE
+   ========================================================= */
+function iprBareme(baseMois) {
+  let t = 0;
+  for (const b of P.bareme) { const lo = b.de / 12, hi = b.a / 12; if (baseMois > lo) t += (Math.min(baseMois, hi) - lo) * b.t; }
+  return t;
+}
+function calc(e) {
+  const headcount = EMPS.length;
+  const horaire = e.base / (P.joursMois * 8);
+  const hs = e.hs ? Math.round(horaire * (Math.min(e.hs, 6) * 1.3 + Math.max(e.hs - 6, 0) * 1.6)) : 0;
+  const prime = e.prime || 0;
+  const brutImp = e.base + hs + prime;
+  const logement = Math.round(e.base * P.logementPct);
+  const transport = (e.transportJour || 0) * P.joursMois;
+  const alloc = e.enfants * allocEnfantMois();
+  const indemn = logement + transport + alloc;
+  const cnss = Math.round(brutImp * P.cnssSal);
+  const baseIPR = brutImp - cnss;
+  const iprB = iprBareme(baseIPR);
+  const pers = Math.min((e.marie ? 1 : 0) + e.enfants, P.reducMax);
+  const reduc = iprB * P.reducFamille * pers;
+  let ipr = Math.max(0, iprB - reduc);
+  const plafond = baseIPR * P.plafondIPR;
+  const plafonne = ipr > plafond; if (plafonne) ipr = plafond;
+  ipr = Math.round(ipr);
+  const avance = e.avance || 0;
+  const net = brutImp - cnss - ipr + indemn - avance;
+  const cnssPat = Math.round(brutImp * (P.cnssPension + P.cnssFamille + P.cnssRisques));
+  const inpp = Math.round(brutImp * inppRate(headcount));
+  const onem = Math.round(brutImp * P.onem);
+  const iere = e.expat ? Math.round(brutImp * P.iere) : 0;
+  const charges = cnssPat + inpp + onem + iere;
+  return { horaire, hs, prime, brutImp, logement, transport, alloc, indemn, brutTotal: brutImp + indemn, cnss, baseIPR, iprB, pers, reduc, ipr, plafonne, avance, net, cnssPat, inpp, onem, iere, charges, cout: brutImp + indemn + charges, smigOk: e.base >= smigMois() };
+}
+function totals() {
+  const t = {brutImp:0,indemn:0,brutTotal:0,cnss:0,ipr:0,net:0,cnssPat:0,inpp:0,onem:0,iere:0,charges:0,cout:0,avance:0};
+  EMPS.forEach(e => { const c = calc(e); for (const k in t) t[k] += c[k]; });
+  return t;
+}
+
+/* =========================================================
+   FORMATAGE
+   ========================================================= */
+const S = { view:"dashboard", cur:"CDF", slip:3, empFilter:{q:"",dept:"",site:"",ct:""}, paieValidee:false, sim:{base:1250000,prime:0,hs:0,enfants:2,marie:true,transport:3500,mode:"brut",net:1500000} };
+const nf0 = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0});
+const nf2 = new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const cdf = v => nf0.format(Math.round(v)) + " CDF";
+const usd = v => nf2.format(v / P.tauxUSD) + " USD";
+const money = v => S.cur === "CDF" ? cdf(v) : usd(v);
+const alt = v => S.cur === "CDF" ? usd(v) : cdf(v);
+const compact = v => { const x = S.cur === "CDF" ? v : v / P.tauxUSD; const u = S.cur === "CDF" ? " CDF" : " USD";
+  if (Math.abs(x) >= 1e9) return nf2.format(x/1e9) + " Md" + u; if (Math.abs(x) >= 1e6) return nf2.format(x/1e6) + " M" + u; if (Math.abs(x) >= 1e4) return nf0.format(x/1e3) + " k" + u; return nf0.format(x) + u; };
+const pct = v => nf2.format(v * 100).replace(",00","") + " %";
+const fdate = s => s ? new Date(s + "T00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"}) : "—";
+const TODAY = new Date(2026, 10, 28);
+const seniority = h => { const d = (TODAY - new Date(h + "T00:00")) / (365.25 * 864e5); return d; };
+const senTxt = h => { const y = seniority(h); if (y < 1) return Math.max(1, Math.round(y * 12)) + " mois"; return Math.floor(y) + " an" + (Math.floor(y) > 1 ? "s" : ""); };
+const daysTo = s => Math.round((new Date(s + "T00:00") - TODAY) / 864e5);
+const soldeConges = e => 12 + Math.floor(seniority(e.hire) / 5) - e.pris;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function enLettres(n) {
+  n = Math.round(n); if (n === 0) return "zéro";
+  const u = ["","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
+  const d = ["","dix","vingt","trente","quarante","cinquante","soixante","soixante","quatre-vingt","quatre-vingt"];
+  const lt100 = x => { if (x < 20) return u[x]; const t = Math.floor(x/10), r = x % 10;
+    if (t === 7 || t === 9) { const b = d[t]; const rr = 10 + r; return b + (t === 7 && r === 1 ? " et " : "-") + u[rr]; }
+    if (r === 0) return d[t] + (t === 8 ? "s" : ""); if (r === 1 && t !== 8) return d[t] + " et un"; return d[t] + "-" + u[r]; };
+  const lt1000 = x => { const c = Math.floor(x/100), r = x % 100; let s = "";
+    if (c) s = (c > 1 ? u[c] + " cent" : "cent") + (c > 1 && r === 0 ? "s" : ""); if (r) s += (s ? " " : "") + lt100(r); return s; };
+  const parts = []; const mds = Math.floor(n/1e9), mil = Math.floor(n/1e6) % 1000, k = Math.floor(n/1000) % 1000, r = n % 1000;
+  if (mds) parts.push(lt1000(mds) + " milliard" + (mds > 1 ? "s" : ""));
+  if (mil) parts.push(lt1000(mil) + " million" + (mil > 1 ? "s" : ""));
+  if (k) parts.push(k === 1 ? "mille" : lt1000(k).replace(/s$/,"") + " mille");
+  if (r) parts.push(lt1000(r));
+  return parts.join(" ");
+}
+
+/* =========================================================
+   ICÔNES
+   ========================================================= */
+const I = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC = {
+  dash: I('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+  users: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/>'),
+  file: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+  cal: I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>'),
+  pay: I('<rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 9.5v6M18 9.5v6"/>'),
+  slip: I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
+  calc: I('<rect x="4.5" y="2.5" width="15" height="19" rx="2"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/>'),
+  recru: I('<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/><path d="M8 10.5h5M10.5 8v5"/>'),
+  chart: I('<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>'),
+  gear: I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  help: I('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6M12 17h.01"/>'),
+  play: I('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>'),
+  plus: I('<path d="M12 5v14M5 12h14"/>'), check: I('<path d="m5 12 5 5L20 7"/>'), alert: I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'),
+  clock: I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), shield: I('<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'),
+  wallet: I('<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1"/>'),
+  build: I('<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>'), arrowL: I('<path d="m15 18-6-6 6-6"/>'), arrowR: I('<path d="m9 18 6-6-6-6"/>')
+};
+
+const NAV = [
+  ["dashboard","Tableau de bord",IC.dash,"Pilotage"],["employes","Employés",IC.users],["contrats","Contrats",IC.file],["presences","Présences & congés",IC.cal],["recrutement","Recrutement",IC.recru],
+  ["paie","Paie du mois",IC.pay,"Paie"],["bulletins","Bulletins de paie",IC.slip],["simulateur","Simulateur de salaire",IC.calc],["rapports","Rapports & déclarations",IC.chart,"Analyse"],["parametres","Paramètres légaux",IC.gear],["aide","Aide & FAQ",IC.help,"Support"]
+];
+function renderNav() {
+  const pend = LEAVES.filter(l => l.statut === "En attente").length;
+  document.getElementById("nav").innerHTML = NAV.map(n => (n[3] ? `<div class="nav-label">${n[3]}</div>` : "") +
+    `<button data-go="${n[0]}" ${S.view === n[0] ? 'aria-current="page"' : ""}>${n[2]}<span>${n[1]}</span>${n[0]==="presences" && pend ? `<span class="badge">${pend}</span>` : ""}</button>`).join("");
+}
+
+/* =========================================================
+   GRAPHIQUES
+   ========================================================= */
+let CHARTS = [];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function chart(id, cfg) {
+  const el = document.getElementById(id); if (!el || !window.Chart) return;
+  Chart.defaults.font.family = "Inter, system-ui, sans-serif"; Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line");
+  CHARTS.push(new Chart(el, cfg));
+}
+const tipMoney = { callbacks: { label: c => " " + (c.dataset.label ? c.dataset.label + " : " : "") + money(c.raw) } };
+
+/* =========================================================
+   VUES
+   ========================================================= */
+const V = {};
+
+function spark(vals, color) {
+  const w = 84, h = 30, mn = Math.min(...vals), mx = Math.max(...vals), sp = mx - mn || 1;
+  const pts = vals.map((v, i) => [i * w / (vals.length - 1), h - 3 - (v - mn) / sp * (h - 8)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const id = "sg" + Math.random().toString(36).slice(2, 7); const last = pts[pts.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0]-1.5}" cy="${last[1]}" r="2.6" fill="${color}"/></svg>`;
+}
+V.dashboard = () => {
+  const t = totals(); const n = EMPS.length;
+  const att = Object.values(ATT).flat(); const pres = att.filter(x => x === "P" || x === "R").length / att.filter(x => x !== "C").length;
+  const pend = LEAVES.filter(l => l.statut === "En attente");
+  const cdd = EMPS.filter(e => e.fin && daysTo(e.fin) <= 60);
+  const smigOk = EMPS.filter(e => calc(e).smigOk).length;
+  const deptAgg = Object.keys(D).map(k => ({k, n: EMPS.filter(e => e.dept === k).length, m: EMPS.filter(e => e.dept === k).reduce((s, e) => s + calc(e).brutTotal, 0)})).sort((a,b) => b.m - a.m);
+  const maxD = deptAgg[0].m;
+  return `
+  <div class="page-head"><div><div class="eyebrow">Samedi 28 novembre 2026</div><h1>Bonjour Esther</h1><p>Vue d'ensemble au 28 novembre 2026. La paie de novembre est calculée et prête à être validée.</p></div>
+  <div class="actions"><button class="btn" data-go="rapports">${IC.chart}Déclarations du mois</button><button class="btn primary" data-go="paie">${IC.pay}Ouvrir la paie</button></div></div>
+
+  ${welcomeOpen() ? `<div class="welcome" id="welcome"><div class="welcome-ic">${IC.play}</div><div><b>Nouveau sur Mosala RH ?</b><span>Suivez la visite guidée : 2 minutes pour découvrir la paie, les congés, les bulletins et les déclarations.</span></div><div class="welcome-act"><button class="btn copper" data-act="tour">Démarrer la visite</button><button class="btn" data-act="welcome-close">Plus tard</button></div></div>` : ""}
+  <section class="grid kpis" data-tour="kpis">
+    <div class="card kpi feature">${spark([84,95.7,95.8,96.2,96.5,96.8,97.2,97.5,97.9,98.1,97.9,100],"#f0a36c")}<div class="lbl">${IC.wallet}Coût employeur</div><div class="val num">${compact(t.cout)}</div><div class="foot"><span class="up">+2,1 %</span> vs octobre · ${alt(t.cout)}</div></div>
+    <div class="card kpi">${spark([40,40,41,41,42,42,43,43,43,44,45,46],css("--brand-2"))}<div class="lbl">${IC.users}Effectif actif</div><div class="val num">${n}<small>salariés</small></div><div class="foot"><span class="up">+3</span> ce trimestre · ${EMPS.filter(e=>e.sexe==="F").length} femmes, ${EMPS.filter(e=>e.sexe==="M").length} hommes</div></div>
+    <div class="card kpi">${spark([86,96,96.1,96.5,96.6,97,97.4,97.6,98,98.3,98,100],css("--copper"))}<div class="lbl">${IC.pay}Net à payer</div><div class="val num">${compact(t.net)}</div><div class="foot">Virements banque &amp; mobile money le 30/11</div></div>
+    <div class="card kpi">${spark([94.1,95.2,94.6,95.8,96.3,95.1,94.9,96.0,95.4,96.2,95.5,pres*100],css("--good"))}<div class="lbl">${IC.clock}Taux de présence</div><div class="val num">${nf2.format(pres*100)}<small>%</small></div><div class="foot">Du 2 au 27 novembre · hors congés</div></div>
+  </section>
+
+  <section class="grid g-2">
+    <div class="card"><div class="card-head"><h3>Masse salariale mensuelle</h3><span class="sub">Déc. 2025 → nov. 2026 · brut + indemnités</span><span class="right pill copper">SMIG porté à 21 500 CDF/j en janvier</span></div><div class="chart-box"><canvas id="ch-masse"></canvas></div></div>
+    <div class="card" data-tour="alerts"><div class="card-head"><h3>À traiter</h3><span class="sub">${pend.length + cdd.length + 1} actions</span></div>
+      <div class="alerts">
+        <div class="alert"><div class="ic warn">${IC.cal}</div><div><b>${pend.length} demandes de congé en attente</b><span>${pend.map(l=>l.e).join(", ")} · <a href="#presences" data-go="presences">Examiner</a></span></div></div>
+        <div class="alert"><div class="ic bad">${IC.file}</div><div><b>${cdd.length} fins de contrat ou d'essai sous 60 jours</b><span>${cdd.map(e=>fullName(e)+" ("+fdate(e.fin)+")").join(" · ")}</span></div></div>
+        <div class="alert"><div class="ic info">${IC.build}</div><div><b>Déclarations CNSS, IPR, INPP, ONEM</b><span>Échéance le 15 décembre 2026 · ${compact(t.cnss+t.cnssPat+t.ipr+t.inpp+t.onem+t.iere)} à reverser</span></div></div>
+        <div class="alert"><div class="ic good">${IC.shield}</div><div><b>Conformité SMIG : ${smigOk}/${n} salariés</b><span>Tous les salaires de base ≥ ${cdf(smigMois())} (${nf0.format(P.smigJour)} CDF × ${P.joursMois} j)</span></div></div>
+      </div></div>
+  </section>
+
+  <section class="grid g-3">
+    <div class="card"><div class="card-head"><h3>Coût par département</h3></div><div class="bar-h">
+      ${deptAgg.map(d => `<div class="row"><span>${D[d.k]}</span><div class="track"><div class="fill" style="width:${(d.m/maxD*100).toFixed(1)}%"></div></div><span class="v">${compact(d.m)}</span></div>`).join("")}
+    </div></div>
+    <div class="card"><div class="card-head"><h3>Répartition du coût employeur</h3></div><div class="chart-box sm"><canvas id="ch-cout"></canvas></div></div>
+    <div class="card"><div class="card-head"><h3>Effectif par site</h3></div><div class="chart-box sm"><canvas id="ch-site"></canvas></div></div>
+  </section>`;
+};
+V.dashboard.after = () => {
+  const t = totals(); const brand = css("--brand-2"), copper = css("--copper"), soft = css("--brand-soft");
+  const months = ["Déc. 25","Jan.","Fév.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov."];
+  const f = [0.842,0.957,0.958,0.962,0.965,0.968,0.972,0.975,0.979,0.981,0.979,1];
+  const data = f.map(x => Math.round(t.brutTotal * x));
+  chart("ch-masse", {type:"bar", data:{labels:months, datasets:[{label:"Masse salariale", data, backgroundColor:ctx=>{const ch=ctx.chart,a=ch.chartArea;const i=ctx.dataIndex;if(!a)return brand;const g=ch.ctx.createLinearGradient(0,a.bottom,0,a.top);if(i===11){g.addColorStop(0,copper+"88");g.addColorStop(1,copper);}else if(i===0){return soft;}else{g.addColorStop(0,brand+"55");g.addColorStop(1,brand);}return g;}, borderRadius:8, borderSkipped:false, maxBarThickness:34}]},
+    options:{maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:tipMoney}, scales:{y:{beginAtZero:false, min: Math.floor(data[0]*0.85/1e6)*1e6, ticks:{callback:v=>compact(v)}, grid:{color:css("--line")}}, x:{grid:{display:false}}}}});
+  chart("ch-cout", {type:"doughnut", data:{labels:["Salaires bruts","Indemnités","CNSS patronale","INPP","IERE expatriés","ONEM"], datasets:[{data:[t.brutImp,t.indemn,t.cnssPat,t.inpp,t.iere,t.onem], backgroundColor:[brand,css("--brand"),copper,css("--warn"),css("--good"),css("--muted")], borderColor:css("--surface"), borderWidth:2}]},
+    options:{maintainAspectRatio:false, cutout:"64%", plugins:{legend:{position:"right", labels:{boxWidth:10, font:{size:11}}}, tooltip:tipMoney}}});
+  const sites = ["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"];
+  chart("ch-site", {type:"bar", data:{labels:sites, datasets:[{label:"Salariés", data:sites.map(s=>EMPS.filter(e=>e.site===s).length), backgroundColor:brand, borderRadius:6, maxBarThickness:28}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{precision:0}, grid:{color:css("--line")}}, y:{grid:{display:false}}}}});
+};
+
+V.employes = () => {
+  const f = S.empFilter;
+  const list = EMPS.filter(e => (!f.q || (fullName(e)+e.poste+e.id).toLowerCase().includes(f.q.toLowerCase())) && (!f.dept || e.dept === f.dept) && (!f.site || e.site === f.site) && (!f.ct || e.contrat === f.ct));
+  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Employés</h1><p>${EMPS.length} dossiers actifs répartis sur 5 sites. Cliquez sur un salarié pour ouvrir son dossier.</p></div>
+  <div class="actions"><button class="btn primary" data-act="add-emp" data-tour="add-emp">${IC.plus}Ajouter un employé</button></div></div>
+  <div class="card">
+    <div class="toolbar">
+      <input class="input search" id="f-q" placeholder="Rechercher un nom, un poste, un matricule…" value="${esc(f.q)}">
+      <select class="select" id="f-dept"><option value="">Tous les départements</option>${Object.entries(D).map(([k,v])=>`<option value="${k}" ${f.dept===k?"selected":""}>${v}</option>`).join("")}</select>
+      <select class="select" id="f-site"><option value="">Tous les sites</option>${["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].map(s=>`<option ${f.site===s?"selected":""}>${s}</option>`).join("")}</select>
+      <select class="select" id="f-ct"><option value="">Tous les contrats</option>${["CDI","CDD","Essai"].map(s=>`<option ${f.ct===s?"selected":""}>${s}</option>`).join("")}</select>
+      <span class="sub" style="margin-left:auto;color:var(--muted);font-size:12px">${list.length} résultat${list.length>1?"s":""}</span>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr><th>Salarié</th><th>Matricule</th><th>Département</th><th>Site</th><th>Catégorie</th><th>Contrat</th><th>Ancienneté</th><th class="num">Salaire de base</th></tr></thead><tbody>
+    ${list.map(e => `<tr class="click" data-emp="${e.id}"><td><div class="who"><div class="avatar">${initials(e)}</div><div><b>${esc(fullName(e))}</b><span>${esc(e.poste)}</span></div></div></td>
+      <td class="num" style="text-align:left">${e.id}</td><td>${D[e.dept]}</td><td>${e.site}</td><td>${GRILLE[e.cat][0]}</td>
+      <td>${ctPill(e)}</td><td>${senTxt(e.hire)}</td><td class="num">${money(e.base)}</td></tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">Aucun salarié ne correspond à ces filtres.</td></tr>`}
+    </tbody></table></div>
+  </div>`;
+};
+const ctPill = e => e.contrat === "CDI" ? `<span class="pill good">CDI</span>` : e.contrat === "CDD" ? `<span class="pill ${daysTo(e.fin) <= 60 ? "bad" : "warn"}">CDD</span>` : `<span class="pill info">Période d'essai</span>`;
+
+V.contrats = () => {
+  const cdd = EMPS.filter(e => e.contrat === "CDD").sort((a,b) => a.fin.localeCompare(b.fin));
+  const essai = EMPS.filter(e => e.contrat === "Essai");
+  const cdi = EMPS.filter(e => e.contrat === "CDI").length;
+  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Contrats de travail</h1><p>Suivi des CDI, CDD et périodes d'essai, avec alertes d'échéance. Un CDD ne peut excéder 2 ans et n'est renouvelable qu'une fois (Code du travail).</p></div></div>
+  <section class="grid kpis">
+    <div class="card kpi"><div class="lbl">${IC.file}CDI</div><div class="val num">${cdi}</div><div class="foot">${pct(cdi/EMPS.length)} de l'effectif</div></div>
+    <div class="card kpi"><div class="lbl">${IC.file}CDD en cours</div><div class="val num">${cdd.length}</div><div class="foot">${cdd.filter(e=>daysTo(e.fin)<=60).length} arrivent à échéance sous 60 jours</div></div>
+    <div class="card kpi"><div class="lbl">${IC.clock}Périodes d'essai</div><div class="val num">${essai.length}</div><div class="foot">Confirmation à prévoir avant la fin d'essai</div></div>
+    <div class="card kpi"><div class="lbl">${IC.users}Ancienneté moyenne</div><div class="val num">${nf2.format(EMPS.reduce((s,e)=>s+seniority(e.hire),0)/EMPS.length)}<small>ans</small></div><div class="foot">Prime de fidélité calculée automatiquement</div></div>
+  </section>
+  <div class="card"><div class="card-head"><h3>CDD et périodes d'essai à suivre</h3><span class="sub">Triés par échéance</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Salarié</th><th>Type</th><th>Début</th><th>Fin / fin d'essai</th><th class="num">Jours restants</th><th>Statut</th><th>Action</th></tr></thead><tbody>
+  ${[...essai, ...cdd].sort((a,b)=>a.fin.localeCompare(b.fin)).map(e => { const d = daysTo(e.fin); return `<tr><td><div class="who"><div class="avatar">${initials(e)}</div><div><b>${esc(fullName(e))}</b><span>${esc(e.poste)} · ${e.site}</span></div></div></td>
+    <td>${ctPill(e)}</td><td>${fdate(e.hire)}</td><td>${fdate(e.fin)}</td><td class="num">${d}</td>
+    <td>${d <= 45 ? '<span class="pill bad">Urgent</span>' : d <= 90 ? '<span class="pill warn">À anticiper</span>' : '<span class="pill neutral">En cours</span>'}</td>
+    <td><button class="btn sm" data-act="renew" data-id="${e.id}">${e.contrat === "Essai" ? "Confirmer l'embauche" : "Renouveler / CDI"}</button></td></tr>`; }).join("")}
+  </tbody></table></div></div>`;
+};
+
+V.presences = () => {
+  const att = Object.values(ATT).flat(); const nonC = att.filter(x => x !== "C");
+  const cnt = k => att.filter(x => x === k).length;
+  const pres = (cnt("P") + cnt("R")) / nonC.length;
+  const lastIdx = DAYS.length - 1; const enConge = EMPS.filter(e => ATT[e.id][lastIdx] === "C").length;
+  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Présences &amp; congés</h1><p>Pointage du mois de novembre 2026 et circuit de validation des congés. Droit de base : 1 jour ouvrable par mois de service, majoré d'un jour par tranche de 5 ans d'ancienneté.</p></div></div>
+  <section class="grid kpis">
+    <div class="card kpi"><div class="lbl">${IC.clock}Taux de présence</div><div class="val num">${nf2.format(pres*100)}<small>%</small></div><div class="foot">Mois en cours, hors congés</div></div>
+    <div class="card kpi"><div class="lbl">${IC.alert}Retards</div><div class="val num">${cnt("R")}</div><div class="foot">Pointages après 8 h 15</div></div>
+    <div class="card kpi"><div class="lbl">${IC.alert}Absences injustifiées</div><div class="val num">${cnt("A")}</div><div class="foot">Déductibles du salaire</div></div>
+    <div class="card kpi"><div class="lbl">${IC.cal}En congé aujourd'hui</div><div class="val num">${enConge}</div><div class="foot">Dont 1 congé de maternité</div></div>
+  </section>
+  <div class="card" data-tour="leaves"><div class="card-head"><h3>Demandes de congé</h3><span class="sub">${LEAVES.filter(l=>l.statut==="En attente").length} en attente de validation</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Salarié</th><th>Type</th><th>Période</th><th class="num">Jours</th><th class="num">Solde</th><th>Motif</th><th>Statut</th><th></th></tr></thead><tbody>
+  ${LEAVES.map((l, i) => { const e = byName(l.e); return `<tr><td><div class="who"><div class="avatar">${initials(e)}</div><div><b>${esc(fullName(e))}</b><span>${esc(e.poste)}</span></div></div></td>
+    <td>${l.type}</td><td>${fdate(l.du)} → ${fdate(l.au)}</td><td class="num">${l.j}</td><td class="num">${l.type === "Congé annuel" ? soldeConges(e) + " j" : "—"}</td><td style="white-space:normal;min-width:180px">${esc(l.motif)}</td>
+    <td>${l.statut === "En attente" ? '<span class="pill warn">En attente</span>' : l.statut === "Approuvé" ? '<span class="pill good">Approuvé</span>' : '<span class="pill bad">Refusé</span>'}</td>
+    <td>${l.statut === "En attente" ? `<div style="display:flex;gap:6px"><button class="btn sm ghost-good" data-act="leave-ok" data-i="${i}">Approuver</button><button class="btn sm ghost-bad" data-act="leave-ko" data-i="${i}">Refuser</button></div>` : ""}</td></tr>`; }).join("")}
+  </tbody></table></div></div>
+  <div class="card"><div class="card-head"><h3>Feuille de présence · novembre 2026</h3><div class="right legend">
+    <span><i class="cell c-P"></i>Présent</span><span><i class="cell c-R"></i>Retard</span><span><i class="cell c-A"></i>Absent</span><span><i class="cell c-M"></i>Maladie</span><span><i class="cell c-C"></i>Congé</span></div></div>
+    <div class="tbl-wrap"><table class="heat"><thead><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join("")}<th style="padding-left:8px">Taux</th></tr></thead><tbody>
+    ${EMPS.map(e => { const a = ATT[e.id]; const nc = a.filter(x=>x!=="C"); const r = nc.length ? nc.filter(x=>x==="P"||x==="R").length/nc.length : 1;
+      return `<tr><td class="nm">${esc(fullName(e))}</td>${a.map(x => `<td><div class="cell c-${x}">${x === "P" ? "" : x}</div></td>`).join("")}<td class="num" style="padding-left:8px;font-weight:600">${Math.round(r*100)} %</td></tr>`; }).join("")}
+    </tbody></table></div></div>`;
+};
+
+V.recrutement = () => {
+  const cols = ["Candidatures","Présélection","Entretien","Offre","Embauché"];
+  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Recrutement</h1><p>4 postes ouverts · ${RECRU.length} candidats dans le pipeline. Les offres sont publiées et suivies depuis cet espace.</p></div><div class="actions"><button class="btn primary" data-act="toast" data-msg="Formulaire de nouvelle offre — disponible dans la version complète">${IC.plus}Publier une offre</button></div></div>
+  <section class="grid kpis">
+    <div class="card kpi"><div class="lbl">${IC.recru}Postes ouverts</div><div class="val num">4</div><div class="foot">Kolwezi, Kinshasa, Lubumbashi, Matadi</div></div>
+    <div class="card kpi"><div class="lbl">${IC.users}Candidats actifs</div><div class="val num">${RECRU.length}</div><div class="foot">+5 cette semaine</div></div>
+    <div class="card kpi"><div class="lbl">${IC.clock}Délai moyen d'embauche</div><div class="val num">27<small>jours</small></div><div class="foot"><span class="up">−6 j</span> vs 2025</div></div>
+    <div class="card kpi"><div class="lbl">${IC.check}Taux d'acceptation des offres</div><div class="val num">86<small>%</small></div><div class="foot">12 derniers mois</div></div>
+  </section>
+  <div class="kanban">${cols.map(c => { const items = RECRU.filter(r => r.s === c); return `<div class="col"><h4>${c}<span>${items.length}</span></h4>
+    ${items.map(r => `<div class="cand"><b>${r.n}</b><span>${r.p}</span><div class="score"><i style="width:${r.sc}%"></i></div><span>Score d'adéquation ${r.sc}/100</span></div>`).join("")}</div>`; }).join("")}</div>`;
+};
+
+V.paie = () => {
+  const t = totals();
+  return `<div class="page-head"><div><div class="eyebrow">Paie</div><h1>Paie de novembre 2026</h1><p>Calcul automatique pour ${EMPS.length} salariés selon le SMIG (${nf0.format(P.smigJour)} CDF/jour), la CNSS, le barème progressif de l'IPR, l'INPP et l'ONEM. Cliquez sur une ligne pour voir le bulletin.</p></div>
+  <div class="actions">${S.paieValidee ? `<span class="pill good" style="font-size:13px;padding:6px 12px">Paie validée et clôturée</span>` : `<button class="btn copper" data-act="valider" data-tour="valider">${IC.check}Valider et clôturer la paie</button>`}</div></div>
+  <section class="grid kpis">
+    <div class="card kpi"><div class="lbl">${IC.pay}Brut imposable</div><div class="val num">${compact(t.brutImp)}</div><div class="foot">${alt(t.brutImp)}</div></div>
+    <div class="card kpi"><div class="lbl">${IC.wallet}Indemnités non imposables</div><div class="val num">${compact(t.indemn)}</div><div class="foot">Logement, transport, allocations familiales</div></div>
+    <div class="card kpi"><div class="lbl">${IC.build}Retenues (CNSS + IPR)</div><div class="val num">${compact(t.cnss + t.ipr)}</div><div class="foot">CNSS ${compact(t.cnss)} · IPR ${compact(t.ipr)}</div></div>
+    <div class="card kpi feature"><div class="lbl">${IC.check}Net à payer</div><div class="val num">${compact(t.net)}</div><div class="foot">${alt(t.net)}</div></div>
+  </section>
+  <div class="card" data-tour="journal"><div class="card-head"><h3>Journal de paie</h3><span class="sub">Montants en ${S.cur}</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Salarié</th><th class="num">Base</th><th class="num">H. sup &amp; primes</th><th class="num">Brut imposable</th><th class="num">CNSS 5 %</th><th class="num">IPR</th><th class="num">Indemnités</th><th class="num">Net à payer</th><th class="num">Coût employeur</th><th>Contrôle</th></tr></thead><tbody>
+  ${EMPS.map((e, i) => { const c = calc(e); return `<tr class="click" data-slip="${i}"><td><div class="who"><div class="avatar">${initials(e)}</div><div><b>${esc(fullName(e))}</b><span>${GRILLE[e.cat][0]}</span></div></div></td>
+    <td class="num">${money(e.base)}</td><td class="num">${c.hs + c.prime ? money(c.hs + c.prime) : "—"}</td><td class="num">${money(c.brutImp)}</td><td class="num">${money(c.cnss)}</td><td class="num">${money(c.ipr)}${c.plafonne ? ' <span class="pill copper" title="IPR plafonné à 30 % de la base imposable">30 %</span>' : ""}</td>
+    <td class="num">${money(c.indemn)}</td><td class="num" style="font-weight:700">${money(c.net)}</td><td class="num">${money(c.cout)}</td>
+    <td>${c.smigOk ? '<span class="pill good">SMIG ✓</span>' : '<span class="pill bad">Sous SMIG</span>'}${e.expat ? ' <span class="pill info">IERE</span>' : ""}</td></tr>`; }).join("")}
+  </tbody><tfoot><tr><td>Total · ${EMPS.length} salariés</td><td class="num">${money(EMPS.reduce((s,e)=>s+e.base,0))}</td><td></td><td class="num">${money(t.brutImp)}</td><td class="num">${money(t.cnss)}</td><td class="num">${money(t.ipr)}</td><td class="num">${money(t.indemn)}</td><td class="num">${money(t.net)}</td><td class="num">${money(t.cout)}</td><td></td></tr></tfoot></table></div></div>`;
+};
+
+function slipHTML(e) {
+  const c = calc(e); const g = GRILLE[e.cat];
+  const row = (lib, base, taux, gain, ret) => `<tr><td>${lib}</td><td class="num">${base ?? ""}</td><td class="num">${taux ?? ""}</td><td class="num">${gain ? nf0.format(gain) : ""}</td><td class="num">${ret ? nf0.format(ret) : ""}</td></tr>`;
+  const gains = c.brutImp + c.indemn, rets = c.cnss + c.ipr + c.avance;
+  return `<div class="slip">
+    <div class="slip-head"><div class="co"><b>LUALABA LOGISTICS &amp; MINING SA</b><div>Avenue du Port n° 14, Gombe, Kinshasa — RDC</div><div>RCCM : CD/KNG/RCCM/19-B-02417 · Id. Nat. : 01-93-N48217K · NIF : A1907458Q</div><div>N° affiliation CNSS employeur : 1104-217-58</div></div>
+    <div class="slip-title"><h2>BULLETIN DE PAIE</h2><div>Période du 01/11/2026 au 30/11/2026</div><span>Paiement le 30/11/2026</span></div></div>
+    <div class="slip-ids">
+      <div><span>Salarié</span><b>${esc(fullName(e))}</b></div><div><span>Matricule</span><b>${e.id}</b></div><div><span>N° CNSS</span><b>${e.cnss}</b></div><div><span>Nationalité</span><b>${e.nat}</b></div>
+      <div><span>Fonction</span><b>${esc(e.poste)}</b></div><div><span>Catégorie</span><b>${g[0]}</b></div><div><span>Date d'embauche</span><b>${fdate(e.hire)}</b></div><div><span>Contrat</span><b>${e.contrat === "Essai" ? "Essai (CDI)" : e.contrat}</b></div>
+      <div><span>Situation familiale</span><b>${e.marie ? (e.sexe==="F"?"Mariée":"Marié") : "Célibataire"} · ${e.enfants} enfant${e.enfants>1?"s":""}</b></div><div><span>Site</span><b>${e.site}</b></div><div><span>Jours payés</span><b>${P.joursMois} jours</b></div><div><span>Mode de paiement</span><b>${e.banque}</b></div>
+    </div>
+    <table><thead><tr><th>Rubrique</th><th class="num">Base</th><th class="num">Taux / Qté</th><th class="num">Gains (CDF)</th><th class="num">Retenues (CDF)</th></tr></thead><tbody>
+      <tr class="sub"><td colspan="5">Éléments imposables</td></tr>
+      ${row("Salaire de base", nf0.format(e.base / P.joursMois), P.joursMois + " j", e.base)}
+      ${c.hs ? row("Heures supplémentaires (+30 % / +60 %)", nf2.format(c.horaire), e.hs + " h", c.hs) : ""}
+      ${c.prime ? row("Prime de rendement", "", "", c.prime) : ""}
+      ${row("<b>Brut imposable</b>", "", "", c.brutImp)}
+      <tr class="sub"><td colspan="5">Cotisations et impôt</td></tr>
+      ${row("CNSS — Pension (part salariale)", nf0.format(c.brutImp), pct(P.cnssSal), 0, c.cnss)}
+      ${row("IPR — barème progressif" + (c.pers ? ` (réduction ${c.pers} charge${c.pers>1?"s":""} × 2 %)` : "") + (c.plafonne ? " — plafonné à 30 %" : ""), nf0.format(c.baseIPR), "", 0, c.ipr)}
+      ${c.avance ? row("Avance sur salaire (remboursement)", "", "", 0, c.avance) : ""}
+      <tr class="sub"><td colspan="5">Indemnités et avantages non imposables</td></tr>
+      ${row("Indemnité de logement", nf0.format(e.base), pct(P.logementPct), c.logement)}
+      ${c.transport ? row("Indemnité de transport", nf0.format(e.transportJour), P.joursMois + " j", c.transport) : ""}
+      ${c.alloc ? row("Allocations familiales (1/27 SMIG/jour/enfant)", nf0.format(allocEnfantMois()), e.enfants, c.alloc) : ""}
+      <tr><td><b>Totaux</b></td><td></td><td></td><td class="num"><b>${nf0.format(gains)}</b></td><td class="num"><b>${nf0.format(rets)}</b></td></tr>
+    </tbody></table>
+    <div class="slip-net"><div><small>NET À PAYER</small><b>${cdf(c.net)}</b></div><div style="text-align:right"><small>Contre-valeur indicative</small><b style="font-size:16px">${usd(c.net)}</b></div></div>
+    <div class="slip-words">Arrêté le présent bulletin à la somme de ${enLettres(c.net)} francs congolais.</div>
+    <div class="slip-foot">
+      <div class="box"><b>Charges patronales</b>CNSS 13 % : ${nf0.format(c.cnssPat)}<br>INPP ${pct(inppRate(EMPS.length))} : ${nf0.format(c.inpp)}<br>ONEM 0,2 % : ${nf0.format(c.onem)}${c.iere ? `<br>IERE 25 % : ${nf0.format(c.iere)}` : ""}<br><b style="margin-top:4px">Coût total : ${cdf(c.cout)}</b></div>
+      <div class="box"><b>Congés</b>Droit annuel : ${12 + Math.floor(seniority(e.hire)/5)} jours<br>Pris : ${e.pris} jours<br>Solde : ${soldeConges(e)} jours<br><span style="font-size:10px">Taux de change : 1 USD = ${nf0.format(P.tauxUSD)} CDF</span></div>
+      <div class="box" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>Signature employeur</b><div class="sign">Direction des RH</div></div><div class="stamp">LUALABA L&amp;M SA<br>DRH<br>KINSHASA</div></div>
+    </div>
+  </div>`;
+}
+V.bulletins = () => {
+  const e = EMPS[S.slip];
+  return `<div class="page-head"><div><div class="eyebrow">Paie</div><h1>Bulletins de paie</h1><p>Bulletin conforme, généré automatiquement pour chaque salarié. Sélectionnez un salarié ou naviguez avec les flèches.</p></div>
+  <div class="actions"><button class="btn" data-act="slip-prev" aria-label="Bulletin précédent">${IC.arrowL}</button>
+  <select class="select" id="slip-sel">${EMPS.map((x, i) => `<option value="${i}" ${i===S.slip?"selected":""}>${esc(fullName(x))} — ${esc(x.poste)}</option>`).join("")}</select>
+  <button class="btn" data-act="slip-next" aria-label="Bulletin suivant">${IC.arrowR}</button>
+  <button class="btn primary" data-act="toast" data-msg="${EMPS.length} bulletins PDF générés et envoyés par e-mail (démo)">${IC.slip}Envoyer les ${EMPS.length} bulletins</button></div></div>
+  <div class="slip-wrap">${slipHTML(e)}</div>`;
+};
+
+V.simulateur = () => {
+  const s = S.sim;
+  return `<div class="page-head"><div><div class="eyebrow">Paie</div><h1>Simulateur de salaire</h1><p>Calculez en temps réel le net d'un salarié et le coût total pour l'entreprise, ou retrouvez le brut à partir d'un net négocié. Idéal pour préparer une offre d'embauche.</p></div></div>
+  <section class="grid g-2e" data-tour="sim">
+    <div class="card"><div class="card-head"><h3>Paramètres du salarié</h3><div class="right seg" role="group" aria-label="Mode de calcul"><button data-act="sim-mode" data-m="brut" aria-pressed="${s.mode==="brut"}">Brut → Net</button><button data-act="sim-mode" data-m="net" aria-pressed="${s.mode==="net"}">Net → Brut</button></div></div>
+      <div class="form">
+        ${s.mode === "brut" ? `<div class="field full"><label for="s-base">Salaire de base mensuel (CDF)</label><input class="input num" id="s-base" type="number" min="0" step="1000" value="${s.base}"><span class="hint">SMIG mensuel : ${cdf(smigMois())} · ${usd(smigMois())}</span><span class="err" id="s-err"></span></div>`
+          : `<div class="field full"><label for="s-net">Net à payer souhaité (CDF)</label><input class="input num" id="s-net" type="number" min="0" step="1000" value="${s.net}"><span class="hint">Le moteur recherche le salaire de base correspondant.</span></div>`}
+        <div class="field"><label for="s-prime">Primes mensuelles (CDF)</label><input class="input num" id="s-prime" type="number" min="0" step="1000" value="${s.prime}"></div>
+        <div class="field"><label for="s-hs">Heures supplémentaires</label><input class="input num" id="s-hs" type="number" min="0" max="60" value="${s.hs}"></div>
+        <div class="field"><label for="s-enf">Enfants à charge</label><input class="input num" id="s-enf" type="number" min="0" max="12" value="${s.enfants}"></div>
+        <div class="field"><label for="s-mar">Situation familiale</label><select class="select" id="s-mar"><option value="1" ${s.marie?"selected":""}>Marié(e)</option><option value="0" ${!s.marie?"selected":""}>Célibataire</option></select></div>
+        <div class="field full"><label for="s-tr">Transport par jour ouvré (CDF)</label><input class="input num" id="s-tr" type="number" min="0" step="500" value="${s.transport}"><span class="hint">Coût réel aller-retour en transport en commun (décret n° 25/22)</span></div>
+      </div>
+      <div class="note" style="margin-top:14px">Le simulateur applique les paramètres de l'écran « Paramètres légaux ». Logement : ${pct(P.logementPct)} du salaire de base. Allocations familiales : ${cdf(allocEnfantMois())} par enfant et par mois.</div>
+    </div>
+    <div class="card" id="sim-out"></div>
+  </section>`;
+};
+function simEmp() {
+  const s = S.sim;
+  const mk = base => ({base, prime:s.prime, hs:s.hs, enfants:s.enfants, marie:s.marie, transportJour:s.transport, avance:0, expat:false});
+  if (s.mode === "brut") return mk(s.base);
+  let lo = 0, hi = Math.max(s.net * 3, 1e6); for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (calc(mk(mid)).net < s.net) lo = mid; else hi = mid; }
+  return mk(Math.round(hi / 100) * 100);
+}
+function renderSim() {
+  const box = document.getElementById("sim-out"); if (!box) return;
+  const e = simEmp(); const c = calc(e);
+  const err = document.getElementById("s-err"); if (err) err.textContent = e.base < smigMois() ? `Inférieur au SMIG : le salaire de base doit être d'au moins ${cdf(smigMois())}.` : "";
+  const r = (l, v, neg) => `<div class="bd-row"><span>${l}</span><span class="num ${neg?"neg":""}">${neg?"− ":""}${money(v)}</span></div>`;
+  box.innerHTML = `<div class="card-head"><h3>Résultat</h3>${c.smigOk ? '<span class="right pill good">Conforme au SMIG</span>' : '<span class="right pill bad">Sous le SMIG</span>'}</div>
+    <div class="netbox"><span>Net à payer</span><b class="num">${money(c.net)}</b><small class="num">${alt(c.net)}</small></div>
+    <div class="breakdown">
+      <div class="bd-sec">Rémunération</div>
+      ${r("Salaire de base", e.base)}${c.hs ? r(`Heures supplémentaires (${e.hs} h)`, c.hs) : ""}${c.prime ? r("Primes", c.prime) : ""}
+      ${r("<b>Brut imposable</b>", c.brutImp)}
+      <div class="bd-sec">Retenues salariales</div>
+      ${r("CNSS pension 5 %", c.cnss, true)}
+      ${r(`IPR (barème ${nf0.format(c.iprB)} − réduction ${c.pers} × 2 %)${c.plafonne ? " · plafond 30 %" : ""}`, c.ipr, true)}
+      <div class="bd-sec">Indemnités non imposables</div>
+      ${r(`Logement ${pct(P.logementPct)}`, c.logement)}${r("Transport", c.transport)}${r(`Allocations familiales (${e.enfants})`, c.alloc)}
+      <div class="bd-row total"><span>Net à payer</span><span class="num">${money(c.net)}</span></div>
+      <div class="bd-sec">Coût employeur</div>
+      ${r("CNSS patronale 13 %", c.cnssPat)}${r(`INPP ${pct(inppRate(EMPS.length))}`, c.inpp)}${r("ONEM 0,2 %", c.onem)}
+      <div class="bd-row total"><span>Coût total entreprise</span><span class="num">${money(c.cout)}</span></div>
+      <div class="bd-row"><span>Taux effectif IPR</span><span class="num">${pct(c.baseIPR ? c.ipr / c.baseIPR : 0)}</span></div>
+    </div>`;
+}
+
+V.rapports = () => {
+  const t = totals();
+  const decl = [
+    ["CNSS — part salariale (5 %)","CNSS",t.cnss],["CNSS — part patronale (13 %)","CNSS",t.cnssPat],["IPR retenu à la source","DGI",t.ipr],["IERE — expatriés (25 %)","DGI",t.iere],["INPP (" + pct(inppRate(EMPS.length)) + ")","INPP",t.inpp],["ONEM (0,2 %)","ONEM",t.onem]
+  ];
+  const tot = decl.reduce((s, d) => s + d[2], 0);
+  const depts = Object.keys(D).map(k => { const es = EMPS.filter(e => e.dept === k); const cs = es.map(calc); return {k, n:es.length, brut:cs.reduce((s,c)=>s+c.brutTotal,0), net:cs.reduce((s,c)=>s+c.net,0), cout:cs.reduce((s,c)=>s+c.cout,0), f:es.filter(e=>e.sexe==="F").length}; }).sort((a,b)=>b.cout-a.cout);
+  return `<div class="page-head"><div><div class="eyebrow">Analyse</div><h1>Rapports &amp; déclarations</h1><p>États préparés automatiquement à partir de la paie de novembre 2026, prêts pour la télédéclaration.</p></div>
+  <div class="actions"><button class="btn" data-act="toast" data-msg="Export Excel du journal de paie généré (démo)">${IC.file}Exporter en Excel</button></div></div>
+  <section class="grid g-2">
+    <div class="card" data-tour="decl"><div class="card-head"><h3>Déclarations sociales et fiscales</h3><span class="sub">Période : novembre 2026</span><span class="right pill warn">Échéance 15/12/2026</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Rubrique</th><th>Organisme</th><th class="num">Montant</th><th>Statut</th></tr></thead><tbody>
+      ${decl.map(d => `<tr><td>${d[0]}</td><td><span class="pill neutral">${d[1]}</span></td><td class="num">${money(d[2])}</td><td><span class="pill info">Prête</span></td></tr>`).join("")}
+      </tbody><tfoot><tr><td>Total à reverser</td><td></td><td class="num">${money(tot)}</td><td></td></tr></tfoot></table></div></div>
+    <div class="card"><div class="card-head"><h3>Charges par organisme</h3></div><div class="chart-box sm"><canvas id="ch-decl"></canvas></div>
+      <div class="note" style="margin-top:12px">Soit ${pct(tot / t.brutImp)} du brut imposable reversé à l'État et aux organismes sociaux.</div></div>
+  </section>
+  <div class="card"><div class="card-head"><h3>Masse salariale par département</h3></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Département</th><th class="num">Effectif</th><th class="num">Femmes</th><th class="num">Brut total</th><th class="num">Net versé</th><th class="num">Coût employeur</th><th class="num">Coût moyen / salarié</th><th class="num">Part du coût</th></tr></thead><tbody>
+    ${depts.map(d => `<tr><td>${D[d.k]}</td><td class="num">${d.n}</td><td class="num">${d.f}</td><td class="num">${money(d.brut)}</td><td class="num">${money(d.net)}</td><td class="num">${money(d.cout)}</td><td class="num">${money(d.cout/d.n)}</td><td class="num">${pct(d.cout/t.cout)}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td>Total</td><td class="num">${EMPS.length}</td><td class="num">${EMPS.filter(e=>e.sexe==="F").length}</td><td class="num">${money(t.brutTotal)}</td><td class="num">${money(t.net)}</td><td class="num">${money(t.cout)}</td><td class="num">${money(t.cout/EMPS.length)}</td><td class="num">100 %</td></tr></tfoot></table></div></div>
+  <section class="grid g-2e">
+    <div class="card"><div class="card-head"><h3>Pyramide des catégories</h3><span class="sub">Effectif par niveau de la grille</span></div><div class="chart-box sm"><canvas id="ch-cat"></canvas></div></div>
+    <div class="card"><div class="card-head"><h3>Ancienneté</h3><span class="sub">Répartition de l'effectif</span></div><div class="chart-box sm"><canvas id="ch-anc"></canvas></div></div>
+  </section>`;
+};
+V.rapports.after = () => {
+  const t = totals(); const brand = css("--brand-2"), copper = css("--copper");
+  chart("ch-decl", {type:"bar", data:{labels:["CNSS","DGI (IPR + IERE)","INPP","ONEM"], datasets:[{label:"Montant", data:[t.cnss+t.cnssPat, t.ipr+t.iere, t.inpp, t.onem], backgroundColor:[brand, copper, css("--warn"), css("--muted")], borderRadius:6, maxBarThickness:46}]},
+    options:{maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:tipMoney}, scales:{y:{ticks:{callback:v=>compact(v)}, grid:{color:css("--line")}}, x:{grid:{display:false}}}}});
+  const groups = [["Manœuvres",["MO","ML"]],["Spécialisés / semi-qualifiés",["TS","SQ1","SQ2","SQ3"]],["Qualifiés",["Q1","Q2","HQ"]],["Maîtrise",["M1","M2","M3","M4"]],["Cadres de collaboration",["C1","C2","C3","C4"]],["Direction",["HC"]]];
+  chart("ch-cat", {type:"bar", data:{labels:groups.map(g=>g[0]), datasets:[{label:"Salariés", data:groups.map(g=>EMPS.filter(e=>g[1].includes(e.cat)).length), backgroundColor:brand, borderRadius:6, maxBarThickness:24}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{precision:0}, grid:{color:css("--line")}}, y:{grid:{display:false}}}}});
+  const b = [["< 2 ans",0,2],["2–5 ans",2,5],["5–10 ans",5,10],["> 10 ans",10,99]];
+  chart("ch-anc", {type:"doughnut", data:{labels:b.map(x=>x[0]), datasets:[{data:b.map(x=>EMPS.filter(e=>{const s=seniority(e.hire);return s>=x[1]&&s<x[2];}).length), backgroundColor:[copper, brand, css("--brand"), css("--good")], borderColor:css("--surface"), borderWidth:2}]},
+    options:{maintainAspectRatio:false, cutout:"62%", plugins:{legend:{position:"right", labels:{boxWidth:10}}}}});
+};
+
+V.parametres = () => {
+  const f = (id, lbl, val, hint, step="any") => `<div class="field"><label for="${id}">${lbl}</label><input class="input num" id="${id}" type="number" step="${step}" value="${val}"><span class="hint">${hint}</span></div>`;
+  return `<div class="page-head"><div><div class="eyebrow">Analyse</div><h1>Paramètres légaux</h1><p>Tous les taux sont modifiables. Toute modification recalcule instantanément la paie, les bulletins, le simulateur et les rapports.</p></div>
+  <div class="actions"><button class="btn primary" data-act="save-params">${IC.check}Appliquer les paramètres</button></div></div>
+  <section class="grid g-2e">
+    <div class="card"><div class="card-head"><h3>Salaire minimum et devise</h3></div><div class="form">
+      ${f("p-smig","SMIG journalier (CDF)",P.smigJour,"Décret n° 25/22 du 30/05/2025 — manœuvre ordinaire","100")}
+      ${f("p-jours","Jours payés par mois",P.joursMois,"Art. 7 du décret : mensuel = journalier × 26","1")}
+      ${f("p-usd","Taux de change (CDF pour 1 USD)",P.tauxUSD,"Hypothèse — taux indicatif BCC à actualiser","1")}
+      ${f("p-log","Indemnité de logement (% du base)",P.logementPct*100,"Politique d'entreprise (hypothèse de démo)","1")}
+    </div></div>
+    <div class="card"><div class="card-head"><h3>Cotisations sociales</h3></div><div class="form">
+      ${f("p-cnss","CNSS — part salariale (%)",P.cnssSal*100,"Branche pensions","0.1")}
+      ${f("p-pens","CNSS — pensions, part patronale (%)",P.cnssPension*100,"Décret 18/041 du 24/11/2018","0.1")}
+      ${f("p-fam","CNSS — prestations familiales (%)",P.cnssFamille*100,"Part patronale","0.1")}
+      ${f("p-risq","CNSS — risques professionnels (%)",P.cnssRisques*100,"Part patronale","0.1")}
+      ${f("p-onem","ONEM (%)",P.onem*100,"Part patronale","0.1")}
+      <div class="field"><label>INPP (%)</label><input class="input num" value="${inppRate(EMPS.length)*100}" disabled><span class="hint">Auto : 3 % jusqu'à 50 salariés, 2 % de 51 à 300, 1 % au-delà</span></div>
+    </div></div>
+  </section>
+  <div class="card" data-tour="bareme"><div class="card-head"><h3>Barème annuel de l'IPR</h3><span class="sub">Appliqué au mois (tranches ÷ 12), sur la base imposable après CNSS</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Tranche</th><th class="num">De (annuel)</th><th class="num">À (annuel)</th><th class="num">Équivalent mensuel</th><th class="num">Taux</th></tr></thead><tbody>
+    ${P.bareme.map((b, i) => `<tr><td>Tranche ${i+1}</td><td class="num">${cdf(b.de)}</td><td class="num">${b.a === Infinity ? "et au-delà" : cdf(b.a)}</td><td class="num">${b.a === Infinity ? "> " + cdf(b.de/12) : cdf(b.de/12) + " – " + cdf(b.a/12)}</td><td class="num"><b>${pct(b.t)}</b></td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="note" style="margin-top:12px">Réduction pour charges de famille : 2 % de l'impôt par personne à charge (conjoint et enfants), 9 au maximum. L'IPR ne peut excéder 30 % de la base imposable. IERE des expatriés : 25 % à charge de l'employeur.</div></div>
+  <div class="card"><div class="card-head"><h3>Sources et hypothèses</h3><span class="sub">Vérifiées le 28 novembre 2026</span></div>
+    <ul class="src">
+      <li><b>SMIG 21 500 CDF/jour</b> à partir de la paie de janvier 2026, grille catégorielle 1 à 10 (Annexe 2, colonnes 1 à 20) : Décret n° 25/22 du 30 mai 2025, publié au Journal officiel de la RDC, numéro spécial du 28 octobre 2025 (<a href="https://maxencekiyana.com/salaire-minimum-en-rdc-en-2026-ce-que-prevoit-le-decret-n-25-22-du-30-mai-2025/" target="_blank" rel="noopener">analyse du décret</a>, <a href="https://lepotentiel.cd/2026/01/16/rdc-le-gouvernement-maintient-lapplication-du-smig-a-21-500-fc-et-mise-sur-le-dialogue-social/" target="_blank" rel="noopener">Le Potentiel, 16/01/2026</a>, <a href="https://actualite.cd/2025/06/12/rdc-le-smig-fixe-21-500-fc-partir-de-la-paie-du-mois-de-janvier-2026" target="_blank" rel="noopener">Actualite.cd</a>).</li>
+      <li><b>Barème IPR</b> 3 % / 15 % / 30 % / 40 % et plafond de 30 % : <a href="https://taxsummaries.pwc.com/democratic-republic-of-the-congo/individual/taxes-on-personal-income" target="_blank" rel="noopener">PwC Worldwide Tax Summaries</a> (revu le 21/04/2026).</li>
+      <li><b>CNSS 5 % / 13 %, INPP 1 à 3 %, ONEM 0,2 %</b> : <a href="https://taxsummaries.pwc.com/democratic-republic-of-the-congo/individual/other-taxes" target="_blank" rel="noopener">PwC — Other taxes</a>.</li>
+      <li><b>Taux de change</b> 2 300 CDF/USD : <a href="https://acp.cd/nation/dollar-a-2-300-cdf-la-banque-centrale-vend-des-devises-lundi-et-vendredi/" target="_blank" rel="noopener">ACP</a> — à remplacer par le taux BCC du jour de paie.</li>
+      <li><b>Contre-valeur du logement</b> : 159,26 CDF/jour (1/5 de l'allocation familiale journalière de 796,30 CDF), retenue possible lorsque l'employeur loge le travailleur en nature (décret 25/22, art. 6).</li>
+      <li><b>Hypothèses de démonstration</b> : indemnité de logement à 30 % du salaire de base (le décret renvoie aux dispositions légales sans fixer de taux, art. 8), transport au coût réel déclaré, allocations familiales au minimum légal (1/27 du SMIG journalier par enfant), indemnités exonérées de CNSS et d'IPR, réduction IPR pour charges de famille. À valider avec l'expert-comptable du client.</li>
+    </ul></div>`;
+};
+
+
+const FAQ = [
+ ["Paie et calculs", [
+  ["Comment le SMIG mensuel est-il calculé ?", "Le taux journalier du SMIG est de <b>21 500 CDF</b> pour le manœuvre ordinaire depuis la paie de janvier 2026 (décret n° 25/22, art. 2 et 3). La valeur mensuelle s'obtient en multipliant par 26 (art. 7) : <b>559 000 CDF par mois</b>. Mosala RH bloque tout salaire de base inférieur à ce montant."],
+  ["D'où viennent les taux par catégorie ?", "De l'Annexe 2 du décret n° 25/22, publiée au Journal officiel du 28 octobre 2025. La grille va de 21 500 CDF/jour (manœuvre ordinaire, tension 100) à 215 000 CDF/jour (cadre de collaboration E4, tension 1 000). Le formulaire d'ajout d'un employé pré-remplit le salaire à partir de cette grille."],
+  ["Comment l'IPR est-il calculé ?", "La base imposable est le brut imposable moins la CNSS salariale (5 %). On applique le barème annuel progressif ramené au mois : 3 %, 15 %, 30 % puis 40 %. L'impôt est réduit de 2 % par personne à charge (9 au maximum), puis plafonné à 30 % de la base imposable. Le détail apparaît sur chaque bulletin et dans le simulateur."],
+  ["Quelles charges l'employeur paie-t-il ?", "CNSS patronale 13 % (pensions 5 %, prestations familiales 6,5 %, risques professionnels 1,5 %), INPP (3 % jusqu'à 50 salariés, 2 % de 51 à 300, 1 % au-delà), ONEM 0,2 %, et l'IERE de 25 % pour les expatriés. Le coût total employeur est affiché par salarié et pour toute l'entreprise."],
+  ["Comment sont calculées les allocations familiales ?", "Le minimum légal est de 1/27 du SMIG journalier par enfant et par jour (décret n° 25/22, art. 5), soit <b>796,30 CDF par jour</b> ou 20 704 CDF par mois et par enfant. Mosala RH applique ce minimum ; un montant conventionnel plus élevé peut être paramétré."],
+  ["Qu'est-ce que la contre-valeur du logement ?", "C'est le montant que l'employeur peut retenir lorsqu'il loge le travailleur en nature : 1/5 de l'allocation familiale journalière, soit <b>159,26 CDF par jour</b> (décret n° 25/22, art. 6). Elle ne remplace pas l'indemnité de logement due au salarié non logé."],
+  ["Les indemnités de logement et de transport sont-elles imposables ?", "Dans cette démonstration, elles sont traitées comme non imposables et hors assiette CNSS, et le logement est fixé à 30 % du salaire de base. Le décret renvoie aux dispositions légales sans fixer de taux (art. 8) : ces paramètres sont à valider avec votre expert-comptable et se modifient dans « Paramètres légaux »."],
+  ["Comment les heures supplémentaires sont-elles payées ?", "Le taux horaire est le salaire de base divisé par 208 heures (26 jours × 8 h). Les 6 premières heures sont majorées de 30 %, les suivantes de 60 %. Ces majorations sont paramétrables selon votre convention collective."],
+  ["Puis-je payer en dollars ?", "Les calculs sont faits en francs congolais, monnaie légale. Le bouton CDF / USD convertit l'affichage au taux indiqué en haut de l'écran (2 300 CDF pour 1 USD dans la démo), que vous mettez à jour dans « Paramètres légaux » avec le taux de la BCC du jour de paie."],
+  ["Quand dois-je payer les déclarations ?", "Les déclarations CNSS, IPR, INPP et ONEM sont dues au plus tard le 15 du mois suivant la paie. L'écran « Rapports & déclarations » prépare les montants automatiquement dès que la paie est calculée."]
+ ]],
+ ["Employés et contrats", [
+  ["Comment ajouter un employé ?", "Ouvrez « Employés » puis « Ajouter un employé ». Choisissez la catégorie : le salaire de base se remplit selon la grille officielle. Si vous saisissez un montant inférieur au SMIG, l'enregistrement est refusé. Le nouvel employé entre aussitôt dans la paie du mois."],
+  ["Comment suivre les fins de CDD ?", "L'écran « Contrats » liste les CDD et périodes d'essai par date d'échéance, avec un statut « Urgent » sous 45 jours. Le tableau de bord affiche aussi les échéances à moins de 60 jours. Un clic suffit pour renouveler ou passer en CDI."],
+  ["Combien de temps peut durer un CDD ?", "Selon le Code du travail, un contrat à durée déterminée ne peut excéder deux ans et n'est renouvelable qu'une fois. Au-delà, la relation de travail devient à durée indéterminée."]
+ ]],
+ ["Présences et congés", [
+  ["Combien de jours de congé un salarié a-t-il ?", "Le droit de base est d'un jour ouvrable par mois de service, soit 12 jours par an, majoré d'un jour par tranche de 5 ans d'ancienneté. Le solde de chaque salarié est visible dans son dossier et sur son bulletin."],
+  ["Comment valider une demande de congé ?", "Dans « Présences & congés », chaque demande en attente affiche les boutons Approuver et Refuser, avec le solde disponible du salarié. La décision met à jour la feuille de présence."],
+  ["Quelle est la durée du congé de maternité ?", "14 semaines. Il est saisi comme un congé de type « Maternité » et apparaît sur la feuille de présence."]
+ ]],
+ ["Utiliser la plateforme", [
+  ["Comment relancer la visite guidée ?", "Cliquez sur « Visite guidée » en haut de l'écran, ou sur « Démarrer la visite » ci-dessus. Vous pouvez la quitter à tout moment avec Échap et naviguer avec les flèches du clavier."],
+  ["Puis-je modifier les taux légaux ?", "Oui. Dans « Paramètres légaux », modifiez le SMIG, les taux CNSS, ONEM, le logement ou le taux de change, puis cliquez sur « Appliquer ». La paie, les bulletins, le simulateur et les rapports sont recalculés instantanément."],
+  ["Les données affichées sont-elles réelles ?", "Non. Cette démonstration utilise une entreprise et des salariés entièrement fictifs. En production, Mosala RH fonctionne avec vos propres données, des accès par rôle (DRH, paie, manager, salarié) et des sauvegardes quotidiennes."]
+ ]]
+];
+const LEXIQUE = [["SMIG","Salaire minimum interprofessionnel garanti, fixé par décret du Premier ministre."],["CNSS","Caisse nationale de sécurité sociale : pensions, prestations familiales, risques professionnels."],["IPR","Impôt professionnel sur les rémunérations, retenu à la source par l'employeur."],["IERE","Impôt exceptionnel sur les rémunérations des expatriés, à charge de l'employeur."],["INPP","Institut national de préparation professionnelle : contribution à la formation."],["ONEM","Office national de l'emploi : contribution patronale."],["Tension salariale","Rapport entre le salaire d'une catégorie et celui du manœuvre ordinaire (100 à 1 000)."],["Brut imposable","Salaire de base, heures supplémentaires et primes, avant cotisations et impôt."]];
+
+V.aide = () => `
+  <div class="help-hero"><h1>Aide &amp; foire aux questions</h1><p>Trouvez une réponse, suivez un guide pas à pas ou relancez la visite guidée de la plateforme.</p>
+    <div class="help-search"><input id="faq-q" type="search" placeholder="Rechercher : SMIG, IPR, congé, CDD, allocations…" value="${esc(S.faqQ || "")}" aria-label="Rechercher dans l'aide"><button class="btn copper" data-act="tour">${IC.play}Démarrer la visite guidée</button></div></div>
+  <section class="grid guides">
+    ${[["Premiers pas","Naviguer, lire les indicateurs et changer de devise.",IC.dash,0,"5 étapes"],["Faire la paie du mois","Contrôler le journal, clôturer, générer les bulletins.",IC.pay,6,"4 étapes"],["Gérer les congés","Valider les demandes et suivre les présences.",IC.cal,5,"1 étape"],["Déclarer à l'État","Préparer CNSS, IPR, INPP et ONEM.",IC.build,10,"2 étapes"]].map(g => `<button class="card guide" data-act="tour" data-step="${g[3]}"><div class="gi">${g[2]}</div><b>${g[0]}</b><span>${g[1]}</span><em>${g[4]} · lancer le guide →</em></button>`).join("")}
+  </section>
+  <section class="grid g-2">
+    <div class="card" data-tour="faq"><div class="card-head"><h3>Questions fréquentes</h3><span class="sub" id="faq-count"></span></div><div id="faq-list"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="card-head"><h3>Lexique</h3></div><div class="lex" style="grid-template-columns:minmax(0,1fr)">${LEXIQUE.map(l => `<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join("")}</div></div>
+      <div class="card"><div class="card-head"><h3>Contacter le support</h3><span class="right pill good">En ligne</span></div><div class="contact">
+        <div class="ln"><span>E-mail</span><b>support@mosala-rh.cd</b></div>
+        <div class="ln"><span>Téléphone / WhatsApp</span><b>+243 81 555 0142</b></div>
+        <div class="ln"><span>Horaires</span><b>Lun.–sam., 8 h – 18 h (Kinshasa)</b></div>
+        <span class="src">Coordonnées fictives de démonstration.</span></div></div>
+    </div>
+  </section>`;
+function renderFAQ() {
+  const box = document.getElementById("faq-list"); if (!box) return;
+  const q = (S.faqQ || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const norm = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/<[^>]+>/g, "");
+  let n = 0;
+  box.innerHTML = FAQ.map(([cat, items]) => { const f = items.filter(i => !q || norm(i[0] + " " + i[1]).includes(q)); n += f.length; if (!f.length) return "";
+    return `<div class="faq-cat">${cat}</div>` + f.map(i => `<details class="faq" ${q ? "open" : ""}><summary>${i[0]}</summary><div>${i[1]}</div></details>`).join(""); }).join("")
+    || `<p style="color:var(--muted)">Aucune réponse ne correspond à « ${esc(S.faqQ)} ». Essayez un autre mot, ou contactez le support.</p>`;
+  document.getElementById("faq-count").textContent = n + " réponse" + (n > 1 ? "s" : "");
+}
+
+/* =========================================================
+   VISITE GUIDÉE INTERACTIVE
+   ========================================================= */
+const TOUR = [
+  {v:"dashboard", sel:"#nav", t:"Bienvenue dans Mosala RH", d:"Tous les modules sont accessibles depuis ce menu : pilotage RH, paie, analyse et aide. Suivez le guide, il vous emmène d'un module à l'autre."},
+  {v:"dashboard", sel:'[data-tour="kpis"]', t:"Vos indicateurs clés", d:"Coût employeur, effectif, net à payer et taux de présence du mois, mis à jour à chaque calcul de paie."},
+  {v:"dashboard", sel:'[data-tour="alerts"]', t:"Ce qui demande votre attention", d:"Congés à valider, fins de contrat, échéances fiscales et contrôle de conformité au SMIG, réunis au même endroit."},
+  {v:"dashboard", sel:'[data-tour="cur"]', t:"Francs congolais ou dollars", d:"Basculez tout l'affichage entre CDF et USD. Les calculs restent en CDF, la conversion utilise le taux indiqué à côté."},
+  {v:"employes", sel:'[data-tour="add-emp"]', t:"Ajouter un salarié", d:"Le salaire se remplit depuis la grille officielle du décret 25/22. Un salaire sous le SMIG (559 000 CDF/mois) est refusé automatiquement."},
+  {v:"presences", sel:'[data-tour="leaves"]', t:"Valider les congés", d:"Approuvez ou refusez chaque demande en voyant le solde du salarié. La feuille de présence se met à jour."},
+  {v:"paie", sel:'[data-tour="journal"]', t:"Le journal de paie", d:"Pour chaque salarié : brut, CNSS 5 %, IPR progressif, indemnités, net et coût employeur. Un clic sur une ligne ouvre son bulletin."},
+  {v:"paie", sel:'[data-tour="valider"]', t:"Clôturer la paie", d:"Une fois les contrôles faits, validez : les bulletins sont générés et les ordres de virement (banque ou mobile money) préparés."},
+  {v:"bulletins", sel:".slip", t:"Un bulletin complet", d:"Rubriques, cotisations, IPR avec réduction pour charges de famille, net en chiffres et en lettres, charges patronales et solde de congés."},
+  {v:"simulateur", sel:'[data-tour="sim"]', t:"Simuler une offre", d:"Calculez le net à partir du brut, ou l'inverse avec le mode « Net → Brut », pour préparer une proposition d'embauche."},
+  {v:"rapports", sel:'[data-tour="decl"]', t:"Déclarations prêtes", d:"Montants CNSS, IPR, IERE, INPP et ONEM calculés automatiquement, avec l'échéance du 15 du mois suivant."},
+  {v:"parametres", sel:'[data-tour="bareme"]', t:"Des paramètres légaux à jour", d:"SMIG, cotisations, barème IPR et taux de change sont modifiables. Toute la paie se recalcule instantanément."},
+  {v:"aide", sel:'[data-tour="faq"]', t:"L'aide reste à portée de main", d:"Recherchez une réponse dans la FAQ ou relancez cette visite à tout moment avec le bouton « Visite guidée »."}
+];
+let tourI = -1;
+function startTour(i = 0) { closeLayer(); tourI = i; showStep(); }
+function endTour() { tourI = -1; document.getElementById("tour").innerHTML = ""; }
+function showStep() {
+  const s = TOUR[tourI];
+  if (S.view !== s.v) go(s.v);
+  const el = document.querySelector(s.sel);
+  if (el) { const r = el.getBoundingClientRect(); el.scrollIntoView({block: r.height < innerHeight * .55 ? "center" : "start", behavior: "instant"}); if (r.height >= innerHeight * .55) window.scrollBy(0, -90); }
+  placeStep();
+}
+function placeStep() {
+  if (tourI < 0) return;
+  const s = TOUR[tourI], el = document.querySelector(s.sel), box = document.getElementById("tour");
+  const vw = innerWidth, vh = innerHeight, pad = 8;
+  let hole = "";
+  let r = null;
+  if (el) { const b = el.getBoundingClientRect(); r = {l:Math.max(6,b.left-pad), t:Math.max(6,b.top-pad), r:Math.min(vw-6,b.right+pad), b:Math.min(vh-6,b.bottom+pad)};
+    hole = `<div class="tour-hole" style="left:${r.l}px;top:${r.t}px;width:${r.r-r.l}px;height:${r.b-r.t}px"></div>`; }
+  else hole = `<div class="tour-hole" style="left:50%;top:50%;width:0;height:0"></div>`;
+  box.innerHTML = `<div class="tour-catch"></div>${hole}<div class="tour-pop" role="dialog" aria-live="polite" aria-label="Visite guidée">
+    <span class="step">Étape ${tourI+1} sur ${TOUR.length}</span><h3>${s.t}</h3><p>${s.d}</p>
+    <div class="dots">${TOUR.map((_,i)=>`<i class="${i<=tourI?"on":""}"></i>`).join("")}</div>
+    <div class="row"><button class="linkbtn" data-act="tour-end">Quitter</button><span class="sp"></span>
+    ${tourI ? `<button class="btn sm" data-act="tour-prev">Précédent</button>` : ""}
+    <button class="btn sm primary" data-act="tour-next">${tourI === TOUR.length-1 ? "Terminer" : "Suivant"}</button></div></div>`;
+  const pop = box.querySelector(".tour-pop"); const ph = pop.offsetHeight, pw = pop.offsetWidth;
+  let top, left;
+  if (r && r.b + ph + 16 < vh) top = r.b + 12; else if (r && r.t - ph - 16 > 0) top = r.t - ph - 12; else top = vh - ph - 16;
+  left = r ? Math.min(Math.max(16, r.l), vw - pw - 16) : (vw - pw) / 2;
+  pop.style.top = Math.max(16, top) + "px"; pop.style.left = left + "px";
+  pop.querySelector('[data-act="tour-next"]').focus({preventScroll:true});
+}
+addEventListener("resize", () => placeStep());
+addEventListener("scroll", () => { if (tourI >= 0) placeStep(); }, {passive:true});
+function welcomeOpen() { try { return localStorage.getItem("mosala-welcome") !== "0"; } catch (e) { return true; } }
+
+/* =========================================================
+   DOSSIER SALARIÉ (tiroir) & AJOUT
+   ========================================================= */
+function openEmp(id, tab = "infos") {
+  const e = EMPS.find(x => x.id === id); const c = calc(e);
+  const body = tab === "infos" ? `<div class="dl">
+      <div><span>Matricule</span><b>${e.id}</b></div><div><span>N° CNSS</span><b>${e.cnss}</b></div>
+      <div><span>Département</span><b>${D[e.dept]}</b></div><div><span>Site</span><b>${e.site}</b></div>
+      <div><span>Nationalité</span><b>${e.nat}</b></div><div><span>Téléphone</span><b>${e.tel}</b></div>
+      <div><span>Situation</span><b>${e.marie ? (e.sexe==="F"?"Mariée":"Marié") : "Célibataire"}</b></div><div><span>Enfants à charge</span><b>${e.enfants}</b></div>
+      <div><span>Paiement</span><b>${e.banque}</b></div><div><span>Solde de congés</span><b>${soldeConges(e)} jours</b></div></div>`
+    : tab === "contrat" ? `<div class="dl">
+      <div><span>Type</span><b>${ctPill(e)}</b></div><div><span>Date d'embauche</span><b>${fdate(e.hire)}</b></div>
+      <div><span>Échéance</span><b>${e.fin ? fdate(e.fin) : "Indéterminée"}</b></div><div><span>Ancienneté</span><b>${senTxt(e.hire)}</b></div>
+      <div><span>Catégorie</span><b>${GRILLE[e.cat][0]}</b></div><div><span>Taux journalier de la grille</span><b>${e.cat === "HC" ? "Hors grille" : cdf(GRILLE[e.cat][1])}</b></div>
+      <div class="full" style="grid-column:1/-1"><span>Salaire de base</span><b>${money(e.base)} · ${alt(e.base)}</b></div></div>`
+    : `<div class="netbox"><span>Net de novembre</span><b class="num">${money(c.net)}</b><small>${alt(c.net)}</small></div>
+      <div class="breakdown">
+        <div class="bd-row"><span>Brut imposable</span><span class="num">${money(c.brutImp)}</span></div>
+        <div class="bd-row"><span>CNSS 5 %</span><span class="num neg">− ${money(c.cnss)}</span></div>
+        <div class="bd-row"><span>IPR</span><span class="num neg">− ${money(c.ipr)}</span></div>
+        <div class="bd-row"><span>Indemnités non imposables</span><span class="num">${money(c.indemn)}</span></div>
+        ${c.avance ? `<div class="bd-row"><span>Avance sur salaire</span><span class="num neg">− ${money(c.avance)}</span></div>` : ""}
+        <div class="bd-row total"><span>Coût employeur</span><span class="num">${money(c.cout)}</span></div></div>
+      <button class="btn primary" data-act="goto-slip" data-id="${e.id}">${IC.slip}Voir le bulletin complet</button>`;
+  layer(`<div class="scrim" data-close><aside class="drawer" role="dialog" aria-label="Dossier salarié">
+    <div style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:52px;height:52px;font-size:16px">${initials(e)}</div><div><h2 style="font-size:19px">${esc(fullName(e))}</h2><div style="color:var(--muted)">${esc(e.poste)}</div></div><button class="x" data-close aria-label="Fermer">×</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${ctPill(e)}${c.smigOk ? '<span class="pill good">Conforme SMIG</span>' : ""}${e.expat ? '<span class="pill info">Expatrié · IERE</span>' : ""}</div>
+    <div class="tabs" role="tablist">${[["infos","Informations"],["contrat","Contrat"],["paie","Paie"]].map(t => `<button role="tab" aria-selected="${tab===t[0]}" data-act="emp-tab" data-id="${e.id}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
+    ${body}</aside></div>`);
+}
+function openAdd() {
+  layer(`<div class="scrim modal-wrap" data-close><form class="modal" id="add-form" novalidate>
+    <div style="display:flex;align-items:center"><h2 style="font-size:20px">Nouvel employé</h2><button type="button" class="x" data-close aria-label="Fermer">×</button></div>
+    <div class="form">
+      <div class="field"><label for="a-pre">Prénom</label><input class="input" id="a-pre" required value="Patience"></div>
+      <div class="field"><label for="a-nom">Nom et post-nom</label><input class="input" id="a-nom" required value="Mwanza Kilolo"></div>
+      <div class="field"><label for="a-poste">Poste</label><input class="input" id="a-poste" required value="Assistante comptable"></div>
+      <div class="field"><label for="a-sexe">Sexe</label><select class="select" id="a-sexe"><option value="F">Femme</option><option value="M">Homme</option></select></div>
+      <div class="field"><label for="a-dept">Département</label><select class="select" id="a-dept">${Object.entries(D).map(([k,v])=>`<option value="${k}" ${k==="FIN"?"selected":""}>${v}</option>`).join("")}</select></div>
+      <div class="field"><label for="a-site">Site</label><select class="select" id="a-site">${["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].map(s=>`<option>${s}</option>`).join("")}</select></div>
+      <div class="field"><label for="a-cat">Catégorie (grille 2026)</label><select class="select" id="a-cat">${Object.entries(GRILLE).filter(([k])=>k!=="HC").map(([k,v])=>`<option value="${k}" ${k==="SQ3"?"selected":""}>${v[0]} — ${nf0.format(v[1])} CDF/j</option>`).join("")}</select></div>
+      <div class="field"><label for="a-base">Salaire de base mensuel (CDF)</label><input class="input num" id="a-base" type="number" value="${GRILLE.SQ3[1]*26}"><span class="err" id="a-err"></span></div>
+      <div class="field"><label for="a-ct">Contrat</label><select class="select" id="a-ct"><option value="Essai">CDI avec période d'essai</option><option>CDI</option><option>CDD</option></select></div>
+      <div class="field"><label for="a-enf">Enfants à charge</label><input class="input num" id="a-enf" type="number" min="0" value="1"></div>
+    </div>
+    <div class="note">Le salaire de base est pré-rempli à partir de la grille catégorielle. Essayez une valeur inférieure à ${cdf(smigMois())} pour voir le contrôle SMIG.</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" data-close>Annuler</button><button type="submit" class="btn primary">${IC.check}Enregistrer le dossier</button></div>
+  </form></div>`);
+  document.getElementById("a-cat").addEventListener("change", ev => { document.getElementById("a-base").value = GRILLE[ev.target.value][1] * 26; });
+  document.getElementById("add-form").addEventListener("submit", ev => {
+    ev.preventDefault(); const v = id => document.getElementById(id).value.trim();
+    const base = +v("a-base"); const err = document.getElementById("a-err");
+    if (!v("a-pre") || !v("a-nom") || !v("a-poste")) { err.textContent = "Renseignez le prénom, le nom et le poste."; return; }
+    if (base < smigMois()) { err.textContent = `Salaire inférieur au SMIG (${cdf(smigMois())} par mois). Augmentez le montant.`; return; }
+    const ct = v("a-ct");
+    const e = { id:"LLM-" + (1001 + EMPS.length), prenom:v("a-pre"), nom:v("a-nom"), sexe:v("a-sexe"), poste:v("a-poste"), dept:v("a-dept"), site:v("a-site"), cat:v("a-cat"), base, hire:"2026-12-01", contrat:ct, fin: ct==="CDI" ? null : ct==="CDD" ? "2027-11-30" : "2027-03-01", enfants:+v("a-enf")||0, marie:false, expat:false, nat:"Congolaise", hs:0, prime:0, transportJour:3000, avance:0, banque:"Rawbank", tel:"+243 81 000 0000", cnss:"En cours d'immatriculation", pris:0 };
+    EMPS.push(e); ATT[e.id] = DAYS.map(() => "P"); closeLayer(); render();
+    toast(`${fullName(e)} a été ajouté(e). Net estimé : ${money(calc(e).net)}`);
+  });
+}
+
+/* =========================================================
+   INFRASTRUCTURE
+   ========================================================= */
+function layer(html) { document.getElementById("layer").innerHTML = html; }
+function closeLayer() { document.getElementById("layer").innerHTML = ""; }
+let toastT; function toast(msg) { clearTimeout(toastT); const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role","status"); el.innerHTML = IC.check.replace("<svg",'<svg width="18" height="18"') + `<span>${esc(msg)}</span>`;
+  document.querySelectorAll(".toast").forEach(t => t.remove()); document.body.appendChild(el); toastT = setTimeout(() => el.remove(), 3600); }
+
+function render() {
+  CHARTS.forEach(c => c.destroy()); CHARTS = [];
+  renderNav();
+  document.getElementById("rate-lbl").textContent = `1 USD = ${nf0.format(P.tauxUSD)} CDF`;
+  document.getElementById("cur-cdf").setAttribute("aria-pressed", S.cur === "CDF");
+  document.getElementById("cur-usd").setAttribute("aria-pressed", S.cur === "USD");
+  const v = V[S.view] || V.dashboard;
+  document.getElementById("view").innerHTML = v();
+  if (v.after) v.after();
+  if (S.view === "simulateur") { renderSim(); bindSim(); }
+  if (S.view === "employes") bindEmpFilters();
+  if (S.view === "aide") { renderFAQ(); document.getElementById("faq-q").addEventListener("input", ev => { S.faqQ = ev.target.value; renderFAQ(); }); }
+  if (S.view === "bulletins") document.getElementById("slip-sel").addEventListener("change", ev => { S.slip = +ev.target.value; render(); });
+}
+function go(v) { if (!V[v]) v = "dashboard"; S.view = v; if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); closeLayer(); render(); window.scrollTo({top:0}); }
+function bindEmpFilters() {
+  const q = document.getElementById("f-q");
+  q.addEventListener("input", () => { S.empFilter.q = q.value; const pos = q.selectionStart; render(); const n = document.getElementById("f-q"); n.focus(); n.setSelectionRange(pos, pos); });
+  [["f-dept","dept"],["f-site","site"],["f-ct","ct"]].forEach(([id,k]) => document.getElementById(id).addEventListener("change", ev => { S.empFilter[k] = ev.target.value; render(); }));
+}
+function bindSim() {
+  const map = {"s-base":"base","s-net":"net","s-prime":"prime","s-hs":"hs","s-enf":"enfants","s-tr":"transport"};
+  Object.entries(map).forEach(([id,k]) => { const el = document.getElementById(id); if (el) el.addEventListener("input", () => { S.sim[k] = Math.max(0, +el.value || 0); renderSim(); }); });
+  document.getElementById("s-mar").addEventListener("change", ev => { S.sim.marie = ev.target.value === "1"; renderSim(); });
+}
+
+document.addEventListener("click", ev => {
+  const t = ev.target;
+  if (t.closest("[data-close]") && (t.hasAttribute("data-close") || t.closest("button[data-close]"))) { if (t === t.closest("[data-close]") || t.closest("button[data-close]")) { closeLayer(); return; } }
+  const g = t.closest("[data-go]"); if (g) { ev.preventDefault(); go(g.dataset.go); return; }
+  const em = t.closest("[data-emp]"); if (em) { openEmp(em.dataset.emp); return; }
+  const sl = t.closest("[data-slip]"); if (sl) { S.slip = +sl.dataset.slip; go("bulletins"); return; }
+  const a = t.closest("[data-act]"); if (!a) return;
+  const act = a.dataset.act;
+  if (act === "notif") { toast("3 congés à valider · 3 fins de contrat · déclarations dues le 15/12"); return; }
+  if (act === "tour") { startTour(+(a.dataset.step || 0)); return; }
+  if (act === "tour-next") { if (tourI >= TOUR.length - 1) { endTour(); toast("Visite terminée. Retrouvez-la à tout moment dans Aide & FAQ."); } else { tourI++; showStep(); } return; }
+  if (act === "tour-prev") { tourI = Math.max(0, tourI - 1); showStep(); return; }
+  if (act === "tour-end") { endTour(); return; }
+  if (act === "welcome-close") { try { localStorage.setItem("mosala-welcome", "0"); } catch (e) {} document.getElementById("welcome")?.remove(); return; }
+  if (act === "add-emp") openAdd();
+  if (act === "emp-tab") openEmp(a.dataset.id, a.dataset.tab);
+  if (act === "goto-slip") { S.slip = EMPS.findIndex(e => e.id === a.dataset.id); go("bulletins"); }
+  if (act === "slip-prev") { S.slip = (S.slip - 1 + EMPS.length) % EMPS.length; render(); }
+  if (act === "slip-next") { S.slip = (S.slip + 1) % EMPS.length; render(); }
+  if (act === "leave-ok" || act === "leave-ko") { const l = LEAVES[+a.dataset.i]; l.statut = act === "leave-ok" ? "Approuvé" : "Refusé"; render(); toast(`Congé de ${l.e} ${act === "leave-ok" ? "approuvé" : "refusé"}. Le salarié est notifié par SMS.`); }
+  if (act === "renew") { const e = EMPS.find(x => x.id === a.dataset.id); if (e.contrat === "Essai") { e.contrat = "CDI"; e.fin = null; toast(`Embauche de ${fullName(e)} confirmée en CDI.`); } else { e.contrat = "CDI"; e.fin = null; toast(`Avenant généré : ${fullName(e)} passe en CDI.`); } render(); }
+  if (act === "valider") { S.paieValidee = true; render(); toast(`Paie de novembre clôturée. ${EMPS.length} bulletins générés, ordres de virement prêts.`); }
+  if (act === "toast") toast(a.dataset.msg);
+  if (act === "sim-mode") { S.sim.mode = a.dataset.m; if (a.dataset.m === "net") S.sim.net = calc(simEmp()).net || 1500000; render(); }
+  if (act === "save-params") {
+    const n = id => +document.getElementById(id).value;
+    if (n("p-smig") <= 0 || n("p-usd") <= 0 || n("p-jours") <= 0) { toast("Le SMIG, le nombre de jours et le taux de change doivent être positifs."); return; }
+    P.smigJour = n("p-smig"); P.joursMois = n("p-jours"); P.tauxUSD = n("p-usd"); P.logementPct = n("p-log")/100;
+    P.cnssSal = n("p-cnss")/100; P.cnssPension = n("p-pens")/100; P.cnssFamille = n("p-fam")/100; P.cnssRisques = n("p-risq")/100; P.onem = n("p-onem")/100;
+    GRILLE.MO[1] = P.smigJour; render(); toast("Paramètres appliqués. La paie a été recalculée.");
+  }
+});
+document.addEventListener("keydown", ev => {
+  if (tourI >= 0) { if (ev.key === "Escape") endTour(); if (ev.key === "ArrowRight") document.querySelector('[data-act="tour-next"]')?.click(); if (ev.key === "ArrowLeft" && tourI) { tourI--; showStep(); } return; }
+  if (ev.key === "Escape") closeLayer(); });
+document.getElementById("gsearch").addEventListener("keydown", ev => { if (ev.key === "Enter") { S.empFilter = {q: ev.target.value, dept:"", site:"", ct:""}; ev.target.value = ""; ev.target.blur(); go("employes"); } });
+document.addEventListener("keydown", ev => { if (ev.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && tourI < 0) { ev.preventDefault(); document.getElementById("gsearch").focus(); } });
+document.getElementById("cur-cdf").onclick = () => { S.cur = "CDF"; render(); };
+document.getElementById("cur-usd").onclick = () => { S.cur = "USD"; render(); };
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== S.view && V[h]) go(h); });
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render); } catch (e) {}
+new MutationObserver(render).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+S.view = V[location.hash.slice(1)] ? location.hash.slice(1) : "dashboard";
+render();
+</script>
+
+</body>
+</html>
