@@ -104,7 +104,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .card-head .right{margin-left:auto}
 .kpi{display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
 .spark{position:absolute;right:14px;top:16px;width:84px;height:30px;opacity:.95}
-.kpi .lbl{padding-right:92px}
+.spark + .lbl{padding-right:92px}
 .kpi .lbl{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
 .kpi .lbl svg{width:15px;height:15px;color:var(--brand-2)}
 .kpi .val{font-family:var(--f-display);font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
@@ -230,6 +230,10 @@ tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;backgr
 .c-M{background:#efe6fb;color:#7346b8}
 .c-C{background:var(--brand-soft);color:var(--brand-2)}
 :root[data-mode="dark"] .c-M{background:#2a1f42;color:#b896f0}
+.pt-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+@media (max-width:700px){.pt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+button.cell{border:0;cursor:pointer;padding:0;font:inherit;font-size:10px;font-weight:700}
+button.cell:hover{outline:2px solid var(--brand-2);outline-offset:1px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;gap:6px;align-items:center}
 .legend .cell{width:14px;height:14px;font-size:0}
@@ -452,9 +456,11 @@ const EMPS = PEOPLE.map((p, i) => {
     pris: Math.floor(rnd() * 11)
   };
 });
+EMPS.forEach((e, i) => { e.mut = ["HC","C3","C4"].includes(e.cat) ? "PREM" : ["C1","C2","M3","M4","HQ"].includes(e.cat) ? "CONF" : (i % 7 === 3 ? null : "ESS"); });
 const fullName = e => `${e.prenom} ${e.nom}`;
 const initials = e => (e.prenom[0] + e.nom[0]).toUpperCase();
-const byName = n => EMPS.find(e => e.prenom === n);
+const byName = n => EMPS.find(e => e.prenom === n) || SORTIES.find(e => e.prenom === n);
+const byId = id => EMPS.find(e => e.id === id);
 
 const LEAVES = [
   {e:"Ruth", type:"Congé annuel", du:"2026-12-07", au:"2026-12-18", j:10, statut:"En attente", motif:"Congé annuel 2026"},
@@ -468,6 +474,7 @@ const LEAVES = [
 ];
 
 /* Présences : jours ouvrés du 2 au 27 novembre 2026 */
+const ATT_LBL = {P:"présent", R:"retard", A:"absence injustifiée", M:"maladie", C:"congé"};
 const DAYS = []; for (let d = 2; d <= 27; d++) { const dt = new Date(2026, 10, d); if (dt.getDay() !== 0 && dt.getDay() !== 6) DAYS.push(d); }
 const ATT = {};
 EMPS.forEach(e => {
@@ -478,6 +485,26 @@ EMPS.forEach(e => {
   });
 });
 
+const MUT = { partPat: 0.70, plans: [
+  {id:"ESS", nom:"Essentiel", prime:35000, supp:12000, taux:0.70, couv:"Consultations, médicaments génériques, hospitalisation en salle commune"},
+  {id:"CONF", nom:"Confort", prime:70000, supp:22000, taux:0.85, couv:"Essentiel + spécialistes, imagerie, maternité, optique et dentaire de base"},
+  {id:"PREM", nom:"Premium", prime:140000, supp:40000, taux:1, couv:"Prise en charge intégrale, chambre privée, évacuation sanitaire"}
+]};
+const CLAIMS = [
+  {e:"Divine", date:"2026-11-24", prest:"Polyclinique de Gombe", nature:"Consultation et analyses", montant:85000, statut:"En attente"},
+  {e:"Fiston", date:"2026-11-21", prest:"Centre médical de Matadi", nature:"Soins dentaires", montant:120000, statut:"En attente"},
+  {e:"Rebecca", date:"2026-11-02", prest:"Maternité de Goma", nature:"Accouchement", montant:950000, statut:"Remboursé"},
+  {e:"Cédric", date:"2026-11-12", prest:"Pharmacie du Port", nature:"Médicaments", montant:46500, statut:"Remboursé"},
+  {e:"Arsène", date:"2026-11-26", prest:"Centre hospitalier de Lubumbashi", nature:"Radiographie", montant:210000, statut:"En attente"}
+];
+const OFFRES = [
+  {t:"Ingénieur géologue", site:"Kolwezi", n:1},{t:"Comptable junior", site:"Kinshasa", n:1},{t:"Technicien HSE", site:"Lubumbashi", n:1},{t:"Chauffeur poids lourd", site:"Matadi", n:2}
+];
+const POINTAGES = [
+  {e:"LLM-1005", type:"Arrivée", h:"07:42"},{e:"LLM-1012", type:"Arrivée", h:"07:55"},{e:"LLM-1017", type:"Arrivée", h:"08:21"},{e:"LLM-1021", type:"Arrivée", h:"06:58"},
+  {e:"LLM-1024", type:"Arrivée", h:"07:49"},{e:"LLM-1009", type:"Départ", h:"17:12"},{e:"LLM-1013", type:"Départ", h:"16:45"}
+];
+const SORTIES = [];
 const RECRU = [
   {s:"Candidatures", n:"Aimé Kabwe", p:"Ingénieur géologue · Kolwezi", sc:62},{s:"Candidatures", n:"Bénédicte Lunda", p:"Comptable junior · Kinshasa", sc:55},{s:"Candidatures", n:"Christelle Mbo", p:"Technicienne HSE · Lubumbashi", sc:58},{s:"Candidatures", n:"Davin Kalume", p:"Chauffeur poids lourd · Matadi", sc:49},
   {s:"Présélection", n:"Emmanuel Shabani", p:"Ingénieur géologue · Kolwezi", sc:74},{s:"Présélection", n:"Fanny Bolingo", p:"Comptable junior · Kinshasa", sc:71},{s:"Présélection", n:"Godefroid Amisi", p:"Chauffeur poids lourd · Matadi", sc:68},
@@ -499,7 +526,9 @@ function calc(e) {
   const horaire = e.base / (P.joursMois * 8);
   const hs = e.hs ? Math.round(horaire * (Math.min(e.hs, 6) * 1.3 + Math.max(e.hs - 6, 0) * 1.6)) : 0;
   const prime = e.prime || 0;
-  const brutImp = e.base + hs + prime;
+  const absJ = e.id && ATT[e.id] ? ATT[e.id].filter(x => x === "A").length : 0;
+  const retAbs = Math.round(e.base / P.joursMois * absJ);
+  const brutImp = e.base - retAbs + hs + prime;
   const logement = Math.round(e.base * P.logementPct);
   const transport = (e.transportJour || 0) * P.joursMois;
   const alloc = e.enfants * allocEnfantMois();
@@ -514,16 +543,20 @@ function calc(e) {
   const plafonne = ipr > plafond; if (plafonne) ipr = plafond;
   ipr = Math.round(ipr);
   const avance = e.avance || 0;
-  const net = brutImp - cnss - ipr + indemn - avance;
+  const plan = e.mut ? MUT.plans.find(x => x.id === e.mut) : null;
+  const ayants = (e.marie ? 1 : 0) + (e.enfants || 0);
+  const mutTot = plan ? plan.prime + plan.supp * ayants : 0;
+  const mutSal = Math.round(mutTot * (1 - MUT.partPat)), mutPat = mutTot - mutSal;
+  const net = brutImp - cnss - ipr + indemn - avance - mutSal;
   const cnssPat = Math.round(brutImp * (P.cnssPension + P.cnssFamille + P.cnssRisques));
   const inpp = Math.round(brutImp * inppRate(headcount));
   const onem = Math.round(brutImp * P.onem);
   const iere = e.expat ? Math.round(brutImp * P.iere) : 0;
-  const charges = cnssPat + inpp + onem + iere;
-  return { horaire, hs, prime, brutImp, logement, transport, alloc, indemn, brutTotal: brutImp + indemn, cnss, baseIPR, iprB, pers, reduc, ipr, plafonne, avance, net, cnssPat, inpp, onem, iere, charges, cout: brutImp + indemn + charges, smigOk: e.base >= smigMois() };
+  const charges = cnssPat + inpp + onem + iere + mutPat;
+  return { absJ, retAbs, plan, ayants, mutTot, mutSal, mutPat, horaire, hs, prime, brutImp, logement, transport, alloc, indemn, brutTotal: brutImp + indemn, cnss, baseIPR, iprB, pers, reduc, ipr, plafonne, avance, net, cnssPat, inpp, onem, iere, charges, cout: brutImp + indemn + charges, smigOk: e.base >= smigMois() };
 }
 function totals() {
-  const t = {brutImp:0,indemn:0,brutTotal:0,cnss:0,ipr:0,net:0,cnssPat:0,inpp:0,onem:0,iere:0,charges:0,cout:0,avance:0};
+  const t = {brutImp:0,indemn:0,brutTotal:0,cnss:0,ipr:0,net:0,cnssPat:0,inpp:0,onem:0,iere:0,charges:0,cout:0,avance:0,mutSal:0,mutPat:0,retAbs:0};
   EMPS.forEach(e => { const c = calc(e); for (const k in t) t[k] += c[k]; });
   return t;
 }
@@ -581,6 +614,10 @@ const IC = {
   recru: I('<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/><path d="M8 10.5h5M10.5 8v5"/>'),
   chart: I('<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>'),
   gear: I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  heart: I('<path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/><path d="M8.5 11.5h2l1-2 1.5 4 1-2h1.5"/>'),
+  exit: I('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>'),
+  edit: I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  dl: I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   help: I('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6M12 17h.01"/>'),
   play: I('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'), check: I('<path d="m5 12 5 5L20 7"/>'), alert: I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'),
@@ -590,8 +627,8 @@ const IC = {
 };
 
 const NAV = [
-  ["dashboard","Tableau de bord",IC.dash,"Pilotage"],["employes","Employés",IC.users],["contrats","Contrats",IC.file],["presences","Présences & congés",IC.cal],["recrutement","Recrutement",IC.recru],
-  ["paie","Paie du mois",IC.pay,"Paie"],["bulletins","Bulletins de paie",IC.slip],["simulateur","Simulateur de salaire",IC.calc],["rapports","Rapports & déclarations",IC.chart,"Analyse"],["parametres","Paramètres légaux",IC.gear],["aide","Aide & FAQ",IC.help,"Support"]
+  ["dashboard","Tableau de bord",IC.dash,"Pilotage"],["employes","Employés",IC.users],["contrats","Contrats",IC.file],["presences","Présences & congés",IC.cal],["mutuelles","Mutuelles santé",IC.heart],["recrutement","Recrutement",IC.recru],
+  ["paie","Paie du mois",IC.pay,"Paie"],["bulletins","Bulletins de paie",IC.slip],["simulateur","Simulateur de salaire",IC.calc],["decompte","Décompte final",IC.exit],["rapports","Rapports & déclarations",IC.chart,"Analyse"],["parametres","Paramètres légaux",IC.gear],["aide","Aide & FAQ",IC.help,"Support"]
 ];
 function renderNav() {
   const pend = LEAVES.filter(l => l.statut === "En attente").length;
@@ -625,7 +662,7 @@ function spark(vals, color) {
 }
 V.dashboard = () => {
   const t = totals(); const n = EMPS.length;
-  const att = Object.values(ATT).flat(); const pres = att.filter(x => x === "P" || x === "R").length / att.filter(x => x !== "C").length;
+  const att = EMPS.map(e => ATT[e.id] || []).flat(); const pres = att.filter(x => x === "P" || x === "R").length / att.filter(x => x !== "C").length;
   const pend = LEAVES.filter(l => l.statut === "En attente");
   const cdd = EMPS.filter(e => e.fin && daysTo(e.fin) <= 60);
   const smigOk = EMPS.filter(e => calc(e).smigOk).length;
@@ -638,7 +675,7 @@ V.dashboard = () => {
   ${welcomeOpen() ? `<div class="welcome" id="welcome"><div class="welcome-ic">${IC.play}</div><div><b>Nouveau sur Mosala RH ?</b><span>Suivez la visite guidée : 2 minutes pour découvrir la paie, les congés, les bulletins et les déclarations.</span></div><div class="welcome-act"><button class="btn copper" data-act="tour">Démarrer la visite</button><button class="btn" data-act="welcome-close">Plus tard</button></div></div>` : ""}
   <section class="grid kpis" data-tour="kpis">
     <div class="card kpi feature">${spark([84,95.7,95.8,96.2,96.5,96.8,97.2,97.5,97.9,98.1,97.9,100],"#f0a36c")}<div class="lbl">${IC.wallet}Coût employeur</div><div class="val num">${compact(t.cout)}</div><div class="foot"><span class="up">+2,1 %</span> vs octobre · ${alt(t.cout)}</div></div>
-    <div class="card kpi">${spark([40,40,41,41,42,42,43,43,43,44,45,46],css("--brand-2"))}<div class="lbl">${IC.users}Effectif actif</div><div class="val num">${n}<small>salariés</small></div><div class="foot"><span class="up">+3</span> ce trimestre · ${EMPS.filter(e=>e.sexe==="F").length} femmes, ${EMPS.filter(e=>e.sexe==="M").length} hommes</div></div>
+    <div class="card kpi">${spark([40,40,41,41,42,42,43,43,43,44,45,46],css("--brand-2"))}<div class="lbl">${IC.users}Effectif actif</div><div class="val num">${n}<small>salariés</small></div><div class="foot"><span class="up">${(()=>{const d=EMPS.filter(e=>e.hire>="2026-09-01").length-SORTIES.length;return (d>=0?"+":"")+d;})()}</span> ce trimestre · ${EMPS.filter(e=>e.sexe==="F").length} femmes, ${EMPS.filter(e=>e.sexe==="M").length} hommes</div></div>
     <div class="card kpi">${spark([86,96,96.1,96.5,96.6,97,97.4,97.6,98,98.3,98,100],css("--copper"))}<div class="lbl">${IC.pay}Net à payer</div><div class="val num">${compact(t.net)}</div><div class="foot">Virements banque &amp; mobile money le 30/11</div></div>
     <div class="card kpi">${spark([94.1,95.2,94.6,95.8,96.3,95.1,94.9,96.0,95.4,96.2,95.5,pres*100],css("--good"))}<div class="lbl">${IC.clock}Taux de présence</div><div class="val num">${nf2.format(pres*100)}<small>%</small></div><div class="foot">Du 2 au 27 novembre · hors congés</div></div>
   </section>
@@ -650,6 +687,7 @@ V.dashboard = () => {
         <div class="alert"><div class="ic warn">${IC.cal}</div><div><b>${pend.length} demandes de congé en attente</b><span>${pend.map(l=>l.e).join(", ")} · <a href="#presences" data-go="presences">Examiner</a></span></div></div>
         <div class="alert"><div class="ic bad">${IC.file}</div><div><b>${cdd.length} fins de contrat ou d'essai sous 60 jours</b><span>${cdd.map(e=>fullName(e)+" ("+fdate(e.fin)+")").join(" · ")}</span></div></div>
         <div class="alert"><div class="ic info">${IC.build}</div><div><b>Déclarations CNSS, IPR, INPP, ONEM</b><span>Échéance le 15 décembre 2026 · ${compact(t.cnss+t.cnssPat+t.ipr+t.inpp+t.onem+t.iere)} à reverser</span></div></div>
+        <div class="alert"><div class="ic copper">${IC.heart}</div><div><b>${CLAIMS.filter(c=>c.statut==="En attente").length} remboursements mutuelle à traiter</b><span>${compact(CLAIMS.filter(c=>c.statut==="En attente").reduce((s,c)=>s+c.montant,0))} de frais médicaux déclarés · <a href="#mutuelles" data-go="mutuelles">Traiter</a></span></div></div>
         <div class="alert"><div class="ic good">${IC.shield}</div><div><b>Conformité SMIG : ${smigOk}/${n} salariés</b><span>Tous les salaires de base ≥ ${cdf(smigMois())} (${nf0.format(P.smigJour)} CDF × ${P.joursMois} j)</span></div></div>
       </div></div>
   </section>
@@ -669,7 +707,7 @@ V.dashboard.after = () => {
   const data = f.map(x => Math.round(t.brutTotal * x));
   chart("ch-masse", {type:"bar", data:{labels:months, datasets:[{label:"Masse salariale", data, backgroundColor:ctx=>{const ch=ctx.chart,a=ch.chartArea;const i=ctx.dataIndex;if(!a)return brand;const g=ch.ctx.createLinearGradient(0,a.bottom,0,a.top);if(i===11){g.addColorStop(0,copper+"88");g.addColorStop(1,copper);}else if(i===0){return soft;}else{g.addColorStop(0,brand+"55");g.addColorStop(1,brand);}return g;}, borderRadius:8, borderSkipped:false, maxBarThickness:34}]},
     options:{maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:tipMoney}, scales:{y:{beginAtZero:false, min: Math.floor(data[0]*0.85/1e6)*1e6, ticks:{callback:v=>compact(v)}, grid:{color:css("--line")}}, x:{grid:{display:false}}}}});
-  chart("ch-cout", {type:"doughnut", data:{labels:["Salaires bruts","Indemnités","CNSS patronale","INPP","IERE expatriés","ONEM"], datasets:[{data:[t.brutImp,t.indemn,t.cnssPat,t.inpp,t.iere,t.onem], backgroundColor:[brand,css("--brand"),copper,css("--warn"),css("--good"),css("--muted")], borderColor:css("--surface"), borderWidth:2}]},
+  chart("ch-cout", {type:"doughnut", data:{labels:["Salaires bruts","Indemnités","CNSS patronale","Mutuelle (employeur)","INPP","IERE expatriés","ONEM"], datasets:[{data:[t.brutImp,t.indemn,t.cnssPat,t.mutPat,t.inpp,t.iere,t.onem], backgroundColor:[brand,css("--brand"),copper,"#c2557a",css("--warn"),css("--good"),css("--muted")], borderColor:css("--surface"), borderWidth:2}]},
     options:{maintainAspectRatio:false, cutout:"64%", plugins:{legend:{position:"right", labels:{boxWidth:10, font:{size:11}}}, tooltip:tipMoney}}});
   const sites = ["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"];
   chart("ch-site", {type:"bar", data:{labels:sites, datasets:[{label:"Salariés", data:sites.map(s=>EMPS.filter(e=>e.site===s).length), backgroundColor:brand, borderRadius:6, maxBarThickness:28}]},
@@ -719,16 +757,29 @@ V.contrats = () => {
 };
 
 V.presences = () => {
-  const att = Object.values(ATT).flat(); const nonC = att.filter(x => x !== "C");
+  const att = EMPS.map(e => ATT[e.id] || []).flat(); const nonC = att.filter(x => x !== "C");
   const cnt = k => att.filter(x => x === k).length;
   const pres = (cnt("P") + cnt("R")) / nonC.length;
   const lastIdx = DAYS.length - 1; const enConge = EMPS.filter(e => ATT[e.id][lastIdx] === "C").length;
-  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Présences &amp; congés</h1><p>Pointage du mois de novembre 2026 et circuit de validation des congés. Droit de base : 1 jour ouvrable par mois de service, majoré d'un jour par tranche de 5 ans d'ancienneté.</p></div></div>
+  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Présences &amp; congés</h1><p>Pointage du mois de novembre 2026 et circuit de validation des congés. Cliquez sur une case de la feuille pour corriger un statut : chaque absence injustifiée est retenue automatiquement sur la paie.</p></div><div class="actions"><button class="btn primary" data-act="new-leave">${IC.plus}Nouvelle demande de congé</button></div></div>
   <section class="grid kpis">
     <div class="card kpi"><div class="lbl">${IC.clock}Taux de présence</div><div class="val num">${nf2.format(pres*100)}<small>%</small></div><div class="foot">Mois en cours, hors congés</div></div>
     <div class="card kpi"><div class="lbl">${IC.alert}Retards</div><div class="val num">${cnt("R")}</div><div class="foot">Pointages après 8 h 15</div></div>
-    <div class="card kpi"><div class="lbl">${IC.alert}Absences injustifiées</div><div class="val num">${cnt("A")}</div><div class="foot">Déductibles du salaire</div></div>
-    <div class="card kpi"><div class="lbl">${IC.cal}En congé aujourd'hui</div><div class="val num">${enConge}</div><div class="foot">Dont 1 congé de maternité</div></div>
+    <div class="card kpi"><div class="lbl">${IC.alert}Absences injustifiées</div><div class="val num">${cnt("A")}</div><div class="foot">Retenue en paie : ${compact(totals().retAbs)}</div></div>
+    <div class="card kpi"><div class="lbl">${IC.cal}En congé aujourd'hui</div><div class="val num">${enConge}</div><div class="foot">Congés approuvés en cours</div></div>
+  </section>
+  <section class="grid g-2">
+    <div class="card"><div class="card-head"><h3>Pointage</h3><span class="sub">Badgeuse · vendredi 27 novembre 2026</span><span class="right pill good">Terminal connecté</span></div>
+      <form class="form pt-grid" id="pt-form">
+        <div class="field"><label for="pt-emp">Salarié</label><select class="select" id="pt-emp">${EMPS.map(e=>`<option value="${e.id}">${esc(fullName(e))}</option>`).join("")}</select></div>
+        <div class="field"><label for="pt-type">Type</label><select class="select" id="pt-type"><option>Arrivée</option><option>Départ</option></select></div>
+        <div class="field"><label for="pt-h">Heure</label><input class="input num" id="pt-h" type="time" value="08:05"></div>
+        <button class="btn primary" type="submit">${IC.check}Pointer</button>
+      </form>
+      <div class="note" style="margin-top:12px">Une arrivée après 8 h 15 est enregistrée comme retard sur la feuille de présence du jour.</div></div>
+    <div class="card"><div class="card-head"><h3>Journal de pointage</h3><span class="sub">${POINTAGES.length} passages</span></div>
+      <div class="tbl-wrap" style="max-height:230px;overflow-y:auto"><table><tbody>${POINTAGES.map(pt => { const e = byId(pt.e); if (!e) return ""; const late = pt.type === "Arrivée" && pt.h > "08:15";
+        return `<tr><td><div class="who"><div class="avatar">${initials(e)}</div><div><b>${esc(fullName(e))}</b><span>${e.site}</span></div></div></td><td>${pt.type}</td><td class="num">${pt.h}</td><td>${late ? '<span class="pill warn">Retard</span>' : '<span class="pill good">À l\'heure</span>'}</td></tr>`; }).join("")}</tbody></table></div></div>
   </section>
   <div class="card" data-tour="leaves"><div class="card-head"><h3>Demandes de congé</h3><span class="sub">${LEAVES.filter(l=>l.statut==="En attente").length} en attente de validation</span></div>
   <div class="tbl-wrap"><table><thead><tr><th>Salarié</th><th>Type</th><th>Période</th><th class="num">Jours</th><th class="num">Solde</th><th>Motif</th><th>Statut</th><th></th></tr></thead><tbody>
@@ -741,27 +792,31 @@ V.presences = () => {
     <span><i class="cell c-P"></i>Présent</span><span><i class="cell c-R"></i>Retard</span><span><i class="cell c-A"></i>Absent</span><span><i class="cell c-M"></i>Maladie</span><span><i class="cell c-C"></i>Congé</span></div></div>
     <div class="tbl-wrap"><table class="heat"><thead><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join("")}<th style="padding-left:8px">Taux</th></tr></thead><tbody>
     ${EMPS.map(e => { const a = ATT[e.id]; const nc = a.filter(x=>x!=="C"); const r = nc.length ? nc.filter(x=>x==="P"||x==="R").length/nc.length : 1;
-      return `<tr><td class="nm">${esc(fullName(e))}</td>${a.map(x => `<td><div class="cell c-${x}">${x === "P" ? "" : x}</div></td>`).join("")}<td class="num" style="padding-left:8px;font-weight:600">${Math.round(r*100)} %</td></tr>`; }).join("")}
+      return `<tr><td class="nm">${esc(fullName(e))}</td>${a.map((x, j) => `<td><button class="cell c-${x}" data-cell="${e.id}|${j}" aria-label="${esc(fullName(e))}, ${DAYS[j]} novembre : ${ATT_LBL[x]}">${x === "P" ? "" : x}</button></td>`).join("")}<td class="num" style="padding-left:8px;font-weight:600">${Math.round(r*100)} %</td></tr>`; }).join("")}
     </tbody></table></div></div>`;
 };
 
 V.recrutement = () => {
   const cols = ["Candidatures","Présélection","Entretien","Offre","Embauché"];
-  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Recrutement</h1><p>4 postes ouverts · ${RECRU.length} candidats dans le pipeline. Les offres sont publiées et suivies depuis cet espace.</p></div><div class="actions"><button class="btn primary" data-act="toast" data-msg="Formulaire de nouvelle offre — disponible dans la version complète">${IC.plus}Publier une offre</button></div></div>
+  const sites = [...new Set(OFFRES.map(o => o.site))];
+  const done = RECRU.filter(r => r.s === "Embauché").length, offers = RECRU.filter(r => r.s === "Offre" || r.s === "Embauché").length;
+  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Recrutement</h1><p>${OFFRES.length} offres ouvertes · ${RECRU.length} candidats dans le pipeline. Faites avancer un candidat avec les flèches ; à l'étape « Embauché », son dossier salarié est pré-rempli.</p></div>
+  <div class="actions"><button class="btn" data-act="add-cand">${IC.plus}Ajouter un candidat</button><button class="btn primary" data-act="add-offre">${IC.plus}Publier une offre</button></div></div>
   <section class="grid kpis">
-    <div class="card kpi"><div class="lbl">${IC.recru}Postes ouverts</div><div class="val num">4</div><div class="foot">Kolwezi, Kinshasa, Lubumbashi, Matadi</div></div>
-    <div class="card kpi"><div class="lbl">${IC.users}Candidats actifs</div><div class="val num">${RECRU.length}</div><div class="foot">+5 cette semaine</div></div>
+    <div class="card kpi"><div class="lbl">${IC.recru}Postes ouverts</div><div class="val num">${OFFRES.reduce((s,o)=>s+o.n,0)}</div><div class="foot">${sites.join(", ")}</div></div>
+    <div class="card kpi"><div class="lbl">${IC.users}Candidats actifs</div><div class="val num">${RECRU.filter(r=>r.s!=="Embauché").length}</div><div class="foot">${RECRU.filter(r=>r.s==="Entretien").length} en entretien</div></div>
     <div class="card kpi"><div class="lbl">${IC.clock}Délai moyen d'embauche</div><div class="val num">27<small>jours</small></div><div class="foot"><span class="up">−6 j</span> vs 2025</div></div>
-    <div class="card kpi"><div class="lbl">${IC.check}Taux d'acceptation des offres</div><div class="val num">86<small>%</small></div><div class="foot">12 derniers mois</div></div>
+    <div class="card kpi"><div class="lbl">${IC.check}Offres acceptées</div><div class="val num">${offers ? Math.round(done/offers*100) : 0}<small>%</small></div><div class="foot">${done} embauche${done>1?"s":""} sur ${offers} offre${offers>1?"s":""} faite${offers>1?"s":""}</div></div>
   </section>
-  <div class="kanban">${cols.map(c => { const items = RECRU.filter(r => r.s === c); return `<div class="col"><h4>${c}<span>${items.length}</span></h4>
-    ${items.map(r => `<div class="cand"><b>${r.n}</b><span>${r.p}</span><div class="score"><i style="width:${r.sc}%"></i></div><span>Score d'adéquation ${r.sc}/100</span></div>`).join("")}</div>`; }).join("")}</div>`;
+  <div class="kanban">${cols.map((c, ci) => { const items = RECRU.map((r, i) => [r, i]).filter(([r]) => r.s === c); return `<div class="col"><h4>${c}<span>${items.length}</span></h4>
+    ${items.map(([r, i]) => `<div class="cand"><b>${esc(r.n)}</b><span>${esc(r.p)}</span><div class="score"><i style="width:${r.sc}%"></i></div><span>Score d'adéquation ${r.sc}/100</span>
+      <div style="display:flex;gap:6px;margin-top:6px">${ci ? `<button class="btn sm" data-act="cand-move" data-i="${i}" data-d="-1" aria-label="Reculer">←</button>` : ""}${ci < 4 ? `<button class="btn sm" data-act="cand-move" data-i="${i}" data-d="1" aria-label="Avancer" style="margin-left:auto">${ci === 3 ? "Embaucher →" : "Avancer →"}</button>` : `<span class="pill good" style="margin-left:auto">Recruté</span>`}</div></div>`).join("")}</div>`; }).join("")}</div>`;
 };
 
 V.paie = () => {
   const t = totals();
   return `<div class="page-head"><div><div class="eyebrow">Paie</div><h1>Paie de novembre 2026</h1><p>Calcul automatique pour ${EMPS.length} salariés selon le SMIG (${nf0.format(P.smigJour)} CDF/jour), la CNSS, le barème progressif de l'IPR, l'INPP et l'ONEM. Cliquez sur une ligne pour voir le bulletin.</p></div>
-  <div class="actions">${S.paieValidee ? `<span class="pill good" style="font-size:13px;padding:6px 12px">Paie validée et clôturée</span>` : `<button class="btn copper" data-act="valider" data-tour="valider">${IC.check}Valider et clôturer la paie</button>`}</div></div>
+  <div class="actions"><button class="btn" data-act="csv-paie">${IC.dl}Exporter le journal (CSV)</button>${S.paieValidee ? `<span class="pill good" style="font-size:13px;padding:6px 12px">Paie validée et clôturée</span>` : `<button class="btn copper" data-act="valider" data-tour="valider">${IC.check}Valider et clôturer la paie</button>`}</div></div>
   <section class="grid kpis">
     <div class="card kpi"><div class="lbl">${IC.pay}Brut imposable</div><div class="val num">${compact(t.brutImp)}</div><div class="foot">${alt(t.brutImp)}</div></div>
     <div class="card kpi"><div class="lbl">${IC.wallet}Indemnités non imposables</div><div class="val num">${compact(t.indemn)}</div><div class="foot">Logement, transport, allocations familiales</div></div>
@@ -769,18 +824,18 @@ V.paie = () => {
     <div class="card kpi feature"><div class="lbl">${IC.check}Net à payer</div><div class="val num">${compact(t.net)}</div><div class="foot">${alt(t.net)}</div></div>
   </section>
   <div class="card" data-tour="journal"><div class="card-head"><h3>Journal de paie</h3><span class="sub">Montants en ${S.cur}</span></div>
-  <div class="tbl-wrap"><table><thead><tr><th>Salarié</th><th class="num">Base</th><th class="num">H. sup &amp; primes</th><th class="num">Brut imposable</th><th class="num">CNSS 5 %</th><th class="num">IPR</th><th class="num">Indemnités</th><th class="num">Net à payer</th><th class="num">Coût employeur</th><th>Contrôle</th></tr></thead><tbody>
+  <div class="tbl-wrap"><table><thead><tr><th>Salarié</th><th class="num">Base</th><th class="num">H. sup &amp; primes</th><th class="num">Brut imposable</th><th class="num">CNSS 5 %</th><th class="num">IPR</th><th class="num">Indemnités</th><th class="num">Autres retenues</th><th class="num">Net à payer</th><th class="num">Coût employeur</th><th>Contrôle</th></tr></thead><tbody>
   ${EMPS.map((e, i) => { const c = calc(e); return `<tr class="click" data-slip="${i}"><td><div class="who"><div class="avatar">${initials(e)}</div><div><b>${esc(fullName(e))}</b><span>${GRILLE[e.cat][0]}</span></div></div></td>
     <td class="num">${money(e.base)}</td><td class="num">${c.hs + c.prime ? money(c.hs + c.prime) : "—"}</td><td class="num">${money(c.brutImp)}</td><td class="num">${money(c.cnss)}</td><td class="num">${money(c.ipr)}${c.plafonne ? ' <span class="pill copper" title="IPR plafonné à 30 % de la base imposable">30 %</span>' : ""}</td>
-    <td class="num">${money(c.indemn)}</td><td class="num" style="font-weight:700">${money(c.net)}</td><td class="num">${money(c.cout)}</td>
+    <td class="num">${money(c.indemn)}</td><td class="num">${c.mutSal + c.avance ? money(c.mutSal + c.avance) : "—"}${c.absJ ? ` <span class="pill bad" title="Absences injustifiées">${c.absJ} abs.</span>` : ""}</td><td class="num" style="font-weight:700">${money(c.net)}</td><td class="num">${money(c.cout)}</td>
     <td>${c.smigOk ? '<span class="pill good">SMIG ✓</span>' : '<span class="pill bad">Sous SMIG</span>'}${e.expat ? ' <span class="pill info">IERE</span>' : ""}</td></tr>`; }).join("")}
-  </tbody><tfoot><tr><td>Total · ${EMPS.length} salariés</td><td class="num">${money(EMPS.reduce((s,e)=>s+e.base,0))}</td><td></td><td class="num">${money(t.brutImp)}</td><td class="num">${money(t.cnss)}</td><td class="num">${money(t.ipr)}</td><td class="num">${money(t.indemn)}</td><td class="num">${money(t.net)}</td><td class="num">${money(t.cout)}</td><td></td></tr></tfoot></table></div></div>`;
+  </tbody><tfoot><tr><td>Total · ${EMPS.length} salariés</td><td class="num">${money(EMPS.reduce((s,e)=>s+e.base,0))}</td><td></td><td class="num">${money(t.brutImp)}</td><td class="num">${money(t.cnss)}</td><td class="num">${money(t.ipr)}</td><td class="num">${money(t.indemn)}</td><td class="num">${money(t.mutSal + t.avance)}</td><td class="num">${money(t.net)}</td><td class="num">${money(t.cout)}</td><td></td></tr></tfoot></table></div></div>`;
 };
 
 function slipHTML(e) {
   const c = calc(e); const g = GRILLE[e.cat];
   const row = (lib, base, taux, gain, ret) => `<tr><td>${lib}</td><td class="num">${base ?? ""}</td><td class="num">${taux ?? ""}</td><td class="num">${gain ? nf0.format(gain) : ""}</td><td class="num">${ret ? nf0.format(ret) : ""}</td></tr>`;
-  const gains = c.brutImp + c.indemn, rets = c.cnss + c.ipr + c.avance;
+  const gains = e.base + c.hs + c.prime + c.indemn, rets = c.retAbs + c.cnss + c.ipr + c.avance + c.mutSal;
   return `<div class="slip">
     <div class="slip-head"><div class="co"><b>LUALABA LOGISTICS &amp; MINING SA</b><div>Avenue du Port n° 14, Gombe, Kinshasa — RDC</div><div>RCCM : CD/KNG/RCCM/19-B-02417 · Id. Nat. : 01-93-N48217K · NIF : A1907458Q</div><div>N° affiliation CNSS employeur : 1104-217-58</div></div>
     <div class="slip-title"><h2>BULLETIN DE PAIE</h2><div>Période du 01/11/2026 au 30/11/2026</div><span>Paiement le 30/11/2026</span></div></div>
@@ -792,12 +847,14 @@ function slipHTML(e) {
     <table><thead><tr><th>Rubrique</th><th class="num">Base</th><th class="num">Taux / Qté</th><th class="num">Gains (CDF)</th><th class="num">Retenues (CDF)</th></tr></thead><tbody>
       <tr class="sub"><td colspan="5">Éléments imposables</td></tr>
       ${row("Salaire de base", nf0.format(e.base / P.joursMois), P.joursMois + " j", e.base)}
+      ${c.absJ ? row(`Absences injustifiées`, nf0.format(e.base / P.joursMois), c.absJ + " j", 0, c.retAbs) : ""}
       ${c.hs ? row("Heures supplémentaires (+30 % / +60 %)", nf2.format(c.horaire), e.hs + " h", c.hs) : ""}
       ${c.prime ? row("Prime de rendement", "", "", c.prime) : ""}
       ${row("<b>Brut imposable</b>", "", "", c.brutImp)}
       <tr class="sub"><td colspan="5">Cotisations et impôt</td></tr>
       ${row("CNSS — Pension (part salariale)", nf0.format(c.brutImp), pct(P.cnssSal), 0, c.cnss)}
       ${row("IPR — barème progressif" + (c.pers ? ` (réduction ${c.pers} charge${c.pers>1?"s":""} × 2 %)` : "") + (c.plafonne ? " — plafonné à 30 %" : ""), nf0.format(c.baseIPR), "", 0, c.ipr)}
+      ${c.mutSal ? row(`Mutuelle santé — plan ${c.plan.nom} (${c.ayants} ayant${c.ayants>1?"s":""} droit, part salariale ${pct(1-MUT.partPat)})`, nf0.format(c.mutTot), pct(1-MUT.partPat), 0, c.mutSal) : ""}
       ${c.avance ? row("Avance sur salaire (remboursement)", "", "", 0, c.avance) : ""}
       <tr class="sub"><td colspan="5">Indemnités et avantages non imposables</td></tr>
       ${row("Indemnité de logement", nf0.format(e.base), pct(P.logementPct), c.logement)}
@@ -808,7 +865,7 @@ function slipHTML(e) {
     <div class="slip-net"><div><small>NET À PAYER</small><b>${cdf(c.net)}</b></div><div style="text-align:right"><small>Contre-valeur indicative</small><b style="font-size:16px">${usd(c.net)}</b></div></div>
     <div class="slip-words">Arrêté le présent bulletin à la somme de ${enLettres(c.net)} francs congolais.</div>
     <div class="slip-foot">
-      <div class="box"><b>Charges patronales</b>CNSS 13 % : ${nf0.format(c.cnssPat)}<br>INPP ${pct(inppRate(EMPS.length))} : ${nf0.format(c.inpp)}<br>ONEM 0,2 % : ${nf0.format(c.onem)}${c.iere ? `<br>IERE 25 % : ${nf0.format(c.iere)}` : ""}<br><b style="margin-top:4px">Coût total : ${cdf(c.cout)}</b></div>
+      <div class="box"><b>Charges patronales</b>CNSS 13 % : ${nf0.format(c.cnssPat)}<br>INPP ${pct(inppRate(EMPS.length))} : ${nf0.format(c.inpp)}<br>ONEM 0,2 % : ${nf0.format(c.onem)}${c.mutPat ? `<br>Mutuelle ${pct(MUT.partPat)} : ${nf0.format(c.mutPat)}` : ""}${c.iere ? `<br>IERE 25 % : ${nf0.format(c.iere)}` : ""}<br><b style="margin-top:4px">Coût total : ${cdf(c.cout)}</b></div>
       <div class="box"><b>Congés</b>Droit annuel : ${12 + Math.floor(seniority(e.hire)/5)} jours<br>Pris : ${e.pris} jours<br>Solde : ${soldeConges(e)} jours<br><span style="font-size:10px">Taux de change : 1 USD = ${nf0.format(P.tauxUSD)} CDF</span></div>
       <div class="box" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>Signature employeur</b><div class="sign">Direction des RH</div></div><div class="stamp">LUALABA L&amp;M SA<br>DRH<br>KINSHASA</div></div>
     </div>
@@ -820,7 +877,7 @@ V.bulletins = () => {
   <div class="actions"><button class="btn" data-act="slip-prev" aria-label="Bulletin précédent">${IC.arrowL}</button>
   <select class="select" id="slip-sel">${EMPS.map((x, i) => `<option value="${i}" ${i===S.slip?"selected":""}>${esc(fullName(x))} — ${esc(x.poste)}</option>`).join("")}</select>
   <button class="btn" data-act="slip-next" aria-label="Bulletin suivant">${IC.arrowR}</button>
-  <button class="btn primary" data-act="toast" data-msg="${EMPS.length} bulletins PDF générés et envoyés par e-mail (démo)">${IC.slip}Envoyer les ${EMPS.length} bulletins</button></div></div>
+  ${S.envoyes ? `<span class="pill good" style="font-size:13px;padding:6px 12px">${EMPS.length} bulletins envoyés</span>` : `<button class="btn primary" data-act="send-slips">${IC.slip}Envoyer les ${EMPS.length} bulletins</button>`}</div></div>
   <div class="slip-wrap">${slipHTML(e)}</div>`;
 };
 
@@ -882,7 +939,7 @@ V.rapports = () => {
   const tot = decl.reduce((s, d) => s + d[2], 0);
   const depts = Object.keys(D).map(k => { const es = EMPS.filter(e => e.dept === k); const cs = es.map(calc); return {k, n:es.length, brut:cs.reduce((s,c)=>s+c.brutTotal,0), net:cs.reduce((s,c)=>s+c.net,0), cout:cs.reduce((s,c)=>s+c.cout,0), f:es.filter(e=>e.sexe==="F").length}; }).sort((a,b)=>b.cout-a.cout);
   return `<div class="page-head"><div><div class="eyebrow">Analyse</div><h1>Rapports &amp; déclarations</h1><p>États préparés automatiquement à partir de la paie de novembre 2026, prêts pour la télédéclaration.</p></div>
-  <div class="actions"><button class="btn" data-act="toast" data-msg="Export Excel du journal de paie généré (démo)">${IC.file}Exporter en Excel</button></div></div>
+  <div class="actions"><button class="btn" data-act="csv-decl">${IC.dl}Exporter les déclarations (CSV)</button><button class="btn" data-act="csv-paie">${IC.dl}Journal de paie (CSV)</button></div></div>
   <section class="grid g-2">
     <div class="card" data-tour="decl"><div class="card-head"><h3>Déclarations sociales et fiscales</h3><span class="sub">Période : novembre 2026</span><span class="right pill warn">Échéance 15/12/2026</span></div>
       <div class="tbl-wrap"><table><thead><tr><th>Rubrique</th><th>Organisme</th><th class="num">Montant</th><th>Statut</th></tr></thead><tbody>
@@ -915,7 +972,7 @@ V.rapports.after = () => {
 V.parametres = () => {
   const f = (id, lbl, val, hint, step="any") => `<div class="field"><label for="${id}">${lbl}</label><input class="input num" id="${id}" type="number" step="${step}" value="${val}"><span class="hint">${hint}</span></div>`;
   return `<div class="page-head"><div><div class="eyebrow">Analyse</div><h1>Paramètres légaux</h1><p>Tous les taux sont modifiables. Toute modification recalcule instantanément la paie, les bulletins, le simulateur et les rapports.</p></div>
-  <div class="actions"><button class="btn primary" data-act="save-params">${IC.check}Appliquer les paramètres</button></div></div>
+  <div class="actions"><button class="btn" data-act="reset-demo">Réinitialiser la démo</button><button class="btn primary" data-act="save-params">${IC.check}Appliquer les paramètres</button></div></div>
   <section class="grid g-2e">
     <div class="card"><div class="card-head"><h3>Salaire minimum et devise</h3></div><div class="form">
       ${f("p-smig","SMIG journalier (CDF)",P.smigJour,"Décret n° 25/22 du 30/05/2025 — manœuvre ordinaire","100")}
@@ -972,6 +1029,13 @@ const FAQ = [
   ["Comment valider une demande de congé ?", "Dans « Présences & congés », chaque demande en attente affiche les boutons Approuver et Refuser, avec le solde disponible du salarié. La décision met à jour la feuille de présence."],
   ["Quelle est la durée du congé de maternité ?", "14 semaines. Il est saisi comme un congé de type « Maternité » et apparaît sur la feuille de présence."]
  ]],
+ ["Décompte final, présences et mutuelles", [
+  ["Comment est calculé le décompte final ?", "Le décompte additionne le salaire du mois de sortie au prorata des jours, l'indemnité compensatrice des congés non pris (solde × salaire journalier) et, selon le motif, l'indemnité compensatrice de préavis. Ces éléments supportent la CNSS et l'IPR. Une indemnité de rupture conventionnelle est imposée à l'IPR au taux spécifique de 10 %. Les avances restantes sont déduites, et le certificat de travail est généré avec le décompte."],
+  ["Quelle durée de préavis est appliquée ?", "La démo applique 14 jours ouvrables plus 7 jours par année de service, sans préavis en fin de CDD. En cas de démission, le préavis est dû par le salarié et n'est pas indemnisé. Ces règles sont paramétrées pour la démonstration et doivent être validées selon la convention collective applicable."],
+  ["Comment une absence modifie-t-elle la paie ?", "Chaque jour marqué « A » (absence injustifiée) sur la feuille de présence retire un salaire journalier (salaire de base ÷ 26) du brut imposable. Cliquez sur une case pour changer son statut : le journal de paie, le bulletin et les déclarations se recalculent."],
+  ["Comment fonctionne la mutuelle santé ?", "Chaque plan a une prime par adhérent et un supplément par ayant droit (conjoint, enfants). L'employeur prend en charge 70 % par défaut, la part salariale est retenue sur le bulletin. Les remboursements sont validés au taux de couverture du plan. Primes, part employeur et adhésions se modifient dans le module Mutuelles."],
+  ["Mes modifications sont-elles conservées ?", "Oui, dans ce navigateur : employés, congés, présences, paramètres, mutuelles et sorties sont sauvegardés automatiquement. Le bouton « Réinitialiser la démo » dans Paramètres légaux restaure les données d'origine."]
+ ]],
  ["Utiliser la plateforme", [
   ["Comment relancer la visite guidée ?", "Cliquez sur « Visite guidée » en haut de l'écran, ou sur « Démarrer la visite » ci-dessus. Vous pouvez la quitter à tout moment avec Échap et naviguer avec les flèches du clavier."],
   ["Puis-je modifier les taux légaux ?", "Oui. Dans « Paramètres légaux », modifiez le SMIG, les taux CNSS, ONEM, le logement ou le taux de change, puis cliquez sur « Appliquer ». La paie, les bulletins, le simulateur et les rapports sont recalculés instantanément."],
@@ -1024,6 +1088,8 @@ const TOUR = [
   {v:"simulateur", sel:'[data-tour="sim"]', t:"Simuler une offre", d:"Calculez le net à partir du brut, ou l'inverse avec le mode « Net → Brut », pour préparer une proposition d'embauche."},
   {v:"rapports", sel:'[data-tour="decl"]', t:"Déclarations prêtes", d:"Montants CNSS, IPR, IERE, INPP et ONEM calculés automatiquement, avec l'échéance du 15 du mois suivant."},
   {v:"parametres", sel:'[data-tour="bareme"]', t:"Des paramètres légaux à jour", d:"SMIG, cotisations, barème IPR et taux de change sont modifiables. Toute la paie se recalcule instantanément."},
+  {v:"mutuelles", sel:"#view .g-3", t:"Mutuelles santé", d:"Trois plans de couverture, les adhésions par salarié et les remboursements. Les cotisations sont retenues automatiquement sur les bulletins."},
+  {v:"decompte", sel:"#dc-out", t:"Décompte final", d:"À la sortie d'un salarié : prorata, congés non pris, préavis, indemnités, retenues et certificat de travail, calculés en un clic."},
   {v:"aide", sel:'[data-tour="faq"]', t:"L'aide reste à portée de main", d:"Recherchez une réponse dans la FAQ ou relancez cette visite à tout moment avec le bouton « Visite guidée »."}
 ];
 let tourI = -1;
@@ -1062,6 +1128,192 @@ addEventListener("resize", () => placeStep());
 addEventListener("scroll", () => { if (tourI >= 0) placeStep(); }, {passive:true});
 function welcomeOpen() { try { return localStorage.getItem("mosala-welcome") !== "0"; } catch (e) { return true; } }
 
+
+/* =========================================================
+   MUTUELLES SANTÉ
+   ========================================================= */
+V.mutuelles = () => {
+  const t = totals(); const adh = EMPS.filter(e => e.mut); const benef = adh.reduce((s, e) => s + 1 + calc(e).ayants, 0);
+  const pend = CLAIMS.filter(c => c.statut === "En attente");
+  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Mutuelles santé</h1><p>Couverture médicale des salariés et de leurs ayants droit. La part salariale est retenue sur le bulletin, la part patronale (${pct(MUT.partPat)}) entre dans le coût employeur. Modifiez une prime ou l'adhésion d'un salarié : la paie se recalcule.</p></div></div>
+  <section class="grid kpis">
+    <div class="card kpi"><div class="lbl">${IC.users}Adhérents</div><div class="val num">${adh.length}<small>/ ${EMPS.length}</small></div><div class="foot">${pct(adh.length / EMPS.length)} de l'effectif couvert</div></div>
+    <div class="card kpi"><div class="lbl">${IC.heart}Bénéficiaires couverts</div><div class="val num">${benef}</div><div class="foot">Salariés, conjoints et enfants</div></div>
+    <div class="card kpi"><div class="lbl">${IC.wallet}Cotisations du mois</div><div class="val num">${compact(t.mutSal + t.mutPat)}</div><div class="foot">Employeur ${compact(t.mutPat)} · salariés ${compact(t.mutSal)}</div></div>
+    <div class="card kpi"><div class="lbl">${IC.clock}Remboursements à traiter</div><div class="val num">${pend.length}</div><div class="foot">${compact(pend.reduce((s,c)=>s+c.montant,0))} de frais déclarés</div></div>
+  </section>
+  <section class="grid g-3">${MUT.plans.map(pl => { const n = EMPS.filter(e => e.mut === pl.id).length; return `<div class="card"><div class="card-head"><h3>Plan ${pl.nom}</h3><span class="right pill ${pl.id==="PREM"?"copper":pl.id==="CONF"?"info":"neutral"}">${n} adhérent${n>1?"s":""}</span></div>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:13px">${pl.couv}. Remboursement à ${pct(pl.taux)}.</p>
+    <div class="form"><div class="field"><label for="pl-p-${pl.id}">Prime adhérent (CDF/mois)</label><input class="input num" id="pl-p-${pl.id}" type="number" step="1000" value="${pl.prime}" data-plan="${pl.id}" data-k="prime"></div>
+    <div class="field"><label for="pl-s-${pl.id}">Par ayant droit (CDF/mois)</label><input class="input num" id="pl-s-${pl.id}" type="number" step="1000" value="${pl.supp}" data-plan="${pl.id}" data-k="supp"></div></div></div>`; }).join("")}</section>
+  <section class="grid g-2">
+    <div class="card"><div class="card-head"><h3>Adhésions</h3><span class="sub">Part employeur</span><input class="input num" id="mut-pat" type="number" min="0" max="100" step="5" value="${Math.round(MUT.partPat*100)}" style="width:80px" aria-label="Part employeur en pourcentage"><span class="sub">%</span></div>
+      <div class="tbl-wrap" style="max-height:520px;overflow-y:auto"><table><thead><tr><th>Salarié</th><th>Plan</th><th class="num">Ayants droit</th><th class="num">Cotisation</th><th class="num">Part salariale</th></tr></thead><tbody>
+      ${EMPS.map(e => { const c = calc(e); return `<tr><td><div class="who"><div class="avatar">${initials(e)}</div><div><b>${esc(fullName(e))}</b><span>${esc(e.poste)}</span></div></div></td>
+        <td><select class="select" data-mut-emp="${e.id}" aria-label="Plan de ${esc(fullName(e))}"><option value="">Non adhérent</option>${MUT.plans.map(pl => `<option value="${pl.id}" ${e.mut===pl.id?"selected":""}>${pl.nom}</option>`).join("")}</select></td>
+        <td class="num">${c.ayants}</td><td class="num">${c.mutTot ? money(c.mutTot) : "—"}</td><td class="num">${c.mutSal ? money(c.mutSal) : "—"}</td></tr>`; }).join("")}
+      </tbody></table></div></div>
+    <div class="card"><div class="card-head"><h3>Demandes de remboursement</h3><span class="sub">${pend.length} en attente</span></div>
+      <div class="alerts">${CLAIMS.map((cl, i) => { const e = byName(cl.e); if (!e) return ""; const pl = MUT.plans.find(x => x.id === e.mut); const rb = pl ? Math.round(cl.montant * pl.taux) : 0;
+        return `<div class="alert"><div class="ic ${cl.statut==="Remboursé"?"good":cl.statut==="Refusé"?"bad":"warn"}">${IC.heart}</div><div style="flex:1;min-width:0"><b>${esc(fullName(e))} · ${esc(cl.nature)}</b><span>${esc(cl.prest)} · ${fdate(cl.date)} · ${money(cl.montant)}${pl ? ` · remboursable ${money(rb)} (${pct(pl.taux)})` : " · non adhérent"}</span>
+        ${cl.statut === "En attente" ? `<div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm ghost-good" data-act="claim-ok" data-i="${i}" ${pl?"":"disabled"}>Rembourser</button><button class="btn sm ghost-bad" data-act="claim-ko" data-i="${i}">Refuser</button></div>` : `<div style="margin-top:6px"><span class="pill ${cl.statut==="Remboursé"?"good":"bad"}">${cl.statut}${cl.rb ? " · " + money(cl.rb) : ""}</span></div>`}</div></div>`; }).join("")}</div>
+      <div class="note" style="margin-top:12px">Plans et primes fictifs pour la démonstration. La retenue de la part salariale après impôt est une hypothèse à valider.</div></div>
+  </section>`;
+};
+function bindMut() {
+  document.querySelectorAll("[data-plan]").forEach(el => el.addEventListener("change", () => { const pl = MUT.plans.find(x => x.id === el.dataset.plan); pl[el.dataset.k] = Math.max(0, +el.value || 0); render(); toast(`Plan ${pl.nom} mis à jour. La paie a été recalculée.`); }));
+  document.querySelectorAll("[data-mut-emp]").forEach(el => el.addEventListener("change", () => { const e = byId(el.dataset.mutEmp); e.mut = el.value || null; render(); toast(`${fullName(e)} : ${e.mut ? "plan " + MUT.plans.find(x=>x.id===e.mut).nom : "adhésion résiliée"}.`); }));
+  const pp = document.getElementById("mut-pat"); if (pp) pp.addEventListener("change", () => { MUT.partPat = Math.min(1, Math.max(0, (+pp.value || 0) / 100)); render(); toast(`Part employeur fixée à ${pct(MUT.partPat)}.`); });
+}
+
+/* =========================================================
+   DÉCOMPTE FINAL
+   ========================================================= */
+const MOTIFS = {demission:"Démission", licenciement:"Licenciement avec préavis", accord:"Rupture de commun accord", fin_cdd:"Fin de contrat à durée déterminée", retraite:"Départ à la retraite"};
+function iprMensuel(baseIPR, pers) { let i = iprBareme(baseIPR); i = Math.max(0, i - i * P.reducFamille * Math.min(pers, P.reducMax)); return Math.round(Math.min(i, baseIPR * P.plafondIPR)); }
+function decompte(e, o) {
+  const sj = e.base / P.joursMois; const d = new Date(o.date + "T00:00"); const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const jp = Math.min(P.joursMois, Math.round(d.getDate() * P.joursMois / dim));
+  const anc = Math.max(0, (d - new Date(e.hire + "T00:00")) / (365.25 * 864e5));
+  const salProrata = Math.round(sj * jp);
+  const conges = Math.max(0, soldeConges(e)); const indConges = Math.round(sj * conges);
+  const preavisJ = o.motif === "fin_cdd" ? 0 : 14 + 7 * Math.floor(anc);
+  const preavisPaye = o.preavis === "paye" && preavisJ > 0 && o.motif !== "demission" ? Math.round(sj * preavisJ) : 0;
+  const logement = Math.round(e.base * P.logementPct * jp / P.joursMois), transport = (e.transportJour || 0) * jp, alloc = Math.round(e.enfants * allocEnfantMois() * jp / P.joursMois);
+  const conv = Math.max(0, o.conv || 0);
+  const brutImp = salProrata + indConges + preavisPaye; const cnss = Math.round(brutImp * P.cnssSal);
+  const pers = (e.marie ? 1 : 0) + e.enfants; const ipr = iprMensuel(brutImp - cnss, pers); const iprConv = Math.round(conv * 0.10);
+  const avance = e.avance || 0;
+  const net = brutImp - cnss - ipr + logement + transport + alloc + conv - iprConv - avance;
+  const cnssPat = Math.round(brutImp * (P.cnssPension + P.cnssFamille + P.cnssRisques)), inpp = Math.round(brutImp * inppRate(EMPS.length)), onem = Math.round(brutImp * P.onem);
+  return {sj, jp, anc, salProrata, conges, indConges, preavisJ, preavisPaye, logement, transport, alloc, conv, brutImp, cnss, ipr, iprConv, avance, net, cnssPat, inpp, onem, cout: brutImp + logement + transport + alloc + conv + cnssPat + inpp + onem};
+}
+V.decompte = () => {
+  if (!S.dc) S.dc = {id: EMPS[32] ? EMPS[32].id : EMPS[0].id, motif:"fin_cdd", date:"2026-12-31", preavis:"paye", conv:0};
+  if (!byId(S.dc.id)) S.dc.id = EMPS[0].id;
+  return `<div class="page-head"><div><div class="eyebrow">Paie</div><h1>Décompte final</h1><p>Solde de tout compte à la sortie d'un salarié : salaire au prorata, indemnité compensatrice de congés, préavis, indemnités de rupture, retenues et certificat de travail.</p></div></div>
+  <section class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">
+    <div class="card" style="align-self:start"><div class="card-head"><h3>Paramètres de la sortie</h3></div>
+      <div class="form">
+        <div class="field full"><label for="dc-emp">Salarié</label><select class="select" id="dc-emp">${EMPS.map(e => `<option value="${e.id}" ${e.id===S.dc.id?"selected":""}>${esc(fullName(e))} — ${e.contrat}</option>`).join("")}</select></div>
+        <div class="field full"><label for="dc-motif">Motif de la rupture</label><select class="select" id="dc-motif">${Object.entries(MOTIFS).map(([k,v]) => `<option value="${k}" ${S.dc.motif===k?"selected":""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label for="dc-date">Date de sortie</label><input class="input" id="dc-date" type="date" value="${S.dc.date}"></div>
+        <div class="field"><label for="dc-pre">Préavis</label><select class="select" id="dc-pre"><option value="paye" ${S.dc.preavis==="paye"?"selected":""}>Non presté, payé</option><option value="preste" ${S.dc.preavis==="preste"?"selected":""}>Presté (travaillé)</option></select></div>
+        <div class="field full"><label for="dc-conv">Indemnité de rupture conventionnelle ou transactionnelle (CDF)</label><input class="input num" id="dc-conv" type="number" min="0" step="10000" value="${S.dc.conv}"><span class="hint">Soumise à l'IPR au taux spécifique de 10 %.</span></div>
+      </div>
+      <div class="note" style="margin-top:14px">Règles paramétrées : préavis de 14 jours ouvrables + 7 jours par année de service, aucun préavis en fin de CDD, préavis à la charge du salarié en cas de démission. À valider avec le conseil juridique du client selon la convention collective.</div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn copper" data-act="dc-valider">${IC.check}Valider la sortie</button></div>
+    </div>
+    <div class="slip-wrap" id="dc-out"></div>
+  </section>
+  <div class="card"><div class="card-head"><h3>Sorties validées</h3><span class="sub">${SORTIES.length} dossier${SORTIES.length>1?"s":""}</span></div>
+    ${SORTIES.length ? `<div class="tbl-wrap"><table><thead><tr><th>Salarié</th><th>Motif</th><th>Date de sortie</th><th class="num">Net du décompte</th><th></th></tr></thead><tbody>
+    ${SORTIES.map((x, i) => `<tr><td><div class="who"><div class="avatar">${initials(x)}</div><div><b>${esc(fullName(x))}</b><span>${esc(x.poste)}</span></div></div></td><td>${MOTIFS[x.sortie.motif]}</td><td>${fdate(x.sortie.date)}</td><td class="num">${money(x.sortie.net)}</td><td><button class="btn sm" data-act="dc-annuler" data-i="${i}">Annuler la sortie</button></td></tr>`).join("")}
+    </tbody></table></div>` : `<p style="margin:0;color:var(--muted)">Aucune sortie validée. Les dossiers validés quittent l'effectif actif et la paie, et restent consultables ici.</p>`}</div>`;
+};
+function renderDecompte() {
+  const box = document.getElementById("dc-out"); if (!box) return;
+  const e = byId(S.dc.id); const o = S.dc; const r = decompte(e, o);
+  const row = (lib, base, q, gain, ret) => `<tr><td>${lib}</td><td class="num">${base ?? ""}</td><td class="num">${q ?? ""}</td><td class="num">${gain ? nf0.format(gain) : ""}</td><td class="num">${ret ? nf0.format(ret) : ""}</td></tr>`;
+  const gains = r.brutImp + r.logement + r.transport + r.alloc + r.conv, rets = r.cnss + r.ipr + r.iprConv + r.avance;
+  const il = e.sexe === "F" ? "elle" : "il", mme = e.sexe === "F" ? "Madame" : "Monsieur";
+  box.innerHTML = `<div class="slip" style="width:100%;min-width:640px;padding:30px">
+    <div class="slip-head"><div class="co"><b>LUALABA LOGISTICS &amp; MINING SA</b><div>Avenue du Port n° 14, Gombe, Kinshasa — RDC</div><div>RCCM : CD/KNG/RCCM/19-B-02417 · N° CNSS employeur : 1104-217-58</div></div>
+    <div class="slip-title"><h2>DÉCOMPTE FINAL</h2><div>Solde de tout compte</div><span>Sortie le ${fdate(o.date)}</span></div></div>
+    <div class="slip-ids">
+      <div><span>Salarié</span><b>${esc(fullName(e))}</b></div><div><span>Matricule</span><b>${e.id}</b></div><div><span>Fonction</span><b>${esc(e.poste)}</b></div><div><span>Motif</span><b>${MOTIFS[o.motif]}</b></div>
+      <div><span>Entrée</span><b>${fdate(e.hire)}</b></div><div><span>Ancienneté</span><b>${nf2.format(r.anc)} ans</b></div><div><span>Salaire de base</span><b>${nf0.format(e.base)}</b></div><div><span>Salaire journalier</span><b>${nf0.format(r.sj)}</b></div>
+    </div>
+    <table><thead><tr><th>Rubrique</th><th class="num">Base</th><th class="num">Qté</th><th class="num">Gains (CDF)</th><th class="num">Retenues (CDF)</th></tr></thead><tbody>
+      <tr class="sub"><td colspan="5">Éléments soumis à cotisations et IPR</td></tr>
+      ${row("Salaire du mois de sortie (prorata)", nf0.format(r.sj), r.jp + " j", r.salProrata)}
+      ${row("Indemnité compensatrice de congés non pris", nf0.format(r.sj), r.conges + " j", r.indConges)}
+      ${r.preavisJ ? row(o.motif === "demission" ? "Préavis (à la charge du salarié, non indemnisé)" : o.preavis === "paye" ? "Indemnité compensatrice de préavis" : "Préavis presté (payé avec les salaires)", nf0.format(r.sj), r.preavisJ + " j", r.preavisPaye) : row("Préavis (sans objet en fin de CDD)", "", "", 0)}
+      ${row("CNSS — part salariale", nf0.format(r.brutImp), pct(P.cnssSal), 0, r.cnss)}
+      ${row("IPR — barème progressif", nf0.format(r.brutImp - r.cnss), "", 0, r.ipr)}
+      <tr class="sub"><td colspan="5">Indemnités non imposables et rupture</td></tr>
+      ${row("Indemnité de logement (prorata)", "", r.jp + " j", r.logement)}
+      ${r.transport ? row("Indemnité de transport (prorata)", "", r.jp + " j", r.transport) : ""}
+      ${r.alloc ? row("Allocations familiales (prorata)", "", e.enfants, r.alloc) : ""}
+      ${r.conv ? row("Indemnité de rupture conventionnelle", nf0.format(r.conv), "", r.conv) : ""}
+      ${r.conv ? row("IPR sur indemnité de rupture (10 %)", nf0.format(r.conv), "10 %", 0, r.iprConv) : ""}
+      ${r.avance ? row("Solde d'avance sur salaire", "", "", 0, r.avance) : ""}
+      <tr><td><b>Totaux</b></td><td></td><td></td><td class="num"><b>${nf0.format(gains)}</b></td><td class="num"><b>${nf0.format(rets)}</b></td></tr>
+    </tbody></table>
+    <div class="slip-net"><div><small>NET À PAYER POUR SOLDE DE TOUT COMPTE</small><b>${cdf(r.net)}</b></div><div style="text-align:right"><small>Contre-valeur indicative</small><b style="font-size:16px">${usd(r.net)}</b></div></div>
+    <div class="slip-words">Arrêté le présent décompte à la somme de ${enLettres(Math.max(0, r.net))} francs congolais. Coût total employeur : ${cdf(r.cout)}.</div>
+    <div class="slip-foot" style="grid-template-columns:1.4fr 1fr">
+      <div class="box"><b>Certificat de travail</b>Nous soussignés, Lualaba Logistics &amp; Mining SA, certifions que ${mme} ${esc(fullName(e))} a été employé${e.sexe==="F"?"e":""} dans notre société du ${fdate(e.hire)} au ${fdate(o.date)} en qualité de ${esc(e.poste)}. ${il[0].toUpperCase()+il.slice(1)} nous quitte libre de tout engagement.</div>
+      <div class="box"><b>Reçu pour solde de tout compte</b>Signature du salarié, précédée de la mention « Lu et approuvé » :<div class="sign">Signature</div></div>
+    </div></div>`;
+}
+function bindDecompte() {
+  const upd = () => { S.dc = {id:document.getElementById("dc-emp").value, motif:document.getElementById("dc-motif").value, date:document.getElementById("dc-date").value || "2026-12-31", preavis:document.getElementById("dc-pre").value, conv:Math.max(0, +document.getElementById("dc-conv").value || 0)}; renderDecompte(); save(); };
+  ["dc-emp","dc-motif","dc-date","dc-pre","dc-conv"].forEach(id => { const el = document.getElementById(id); el.addEventListener("change", upd); if (id === "dc-conv") el.addEventListener("input", upd); });
+  renderDecompte();
+}
+
+/* =========================================================
+   DIALOGUES : congé, offre, candidat · EXPORTS · SAUVEGARDE
+   ========================================================= */
+function workdays(a, b) { let n = 0; for (let d = new Date(a + "T00:00"); d <= new Date(b + "T00:00"); d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) n++; return n; }
+function modal(title, fields, onSubmit) {
+  layer(`<div class="scrim modal-wrap" data-close><form class="modal" id="m-form" novalidate><div style="display:flex;align-items:center"><h2 style="font-size:20px">${title}</h2><button type="button" class="x" data-close aria-label="Fermer">×</button></div>
+    <div class="form">${fields}</div><span class="err" id="m-err" style="color:var(--bad);font-weight:600;font-size:12.5px"></span>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" data-close>Annuler</button><button type="submit" class="btn primary">${IC.check}Enregistrer</button></div></form></div>`);
+  document.getElementById("m-form").addEventListener("submit", ev => { ev.preventDefault(); const v = id => document.getElementById(id).value.trim(); const err = onSubmit(v); if (err) document.getElementById("m-err").textContent = err; else closeLayer(); });
+}
+function openLeave() {
+  modal("Nouvelle demande de congé", `
+    <div class="field full"><label for="lv-emp">Salarié</label><select class="select" id="lv-emp">${EMPS.map(e=>`<option value="${e.id}">${esc(fullName(e))}</option>`).join("")}</select></div>
+    <div class="field full"><label for="lv-type">Type</label><select class="select" id="lv-type"><option>Congé annuel</option><option>Maladie</option><option>Congé de circonstance</option><option>Congé de maternité</option></select></div>
+    <div class="field"><label for="lv-du">Du</label><input class="input" id="lv-du" type="date" value="2026-12-14"></div>
+    <div class="field"><label for="lv-au">Au</label><input class="input" id="lv-au" type="date" value="2026-12-18"></div>
+    <div class="field full"><label for="lv-motif">Motif</label><input class="input" id="lv-motif" value="Congé annuel"></div>`, v => {
+    if (!v("lv-du") || !v("lv-au") || v("lv-au") < v("lv-du")) return "La date de fin doit suivre la date de début.";
+    const e = byId(v("lv-emp")); const j = workdays(v("lv-du"), v("lv-au"));
+    if (v("lv-type") === "Congé annuel" && j > soldeConges(e)) return `Solde insuffisant : ${soldeConges(e)} jours disponibles pour ${j} demandés.`;
+    LEAVES.unshift({e:e.prenom, type:v("lv-type"), du:v("lv-du"), au:v("lv-au"), j, statut:"En attente", motif:v("lv-motif") || v("lv-type")});
+    render(); toast(`Demande de ${j} jour${j>1?"s":""} enregistrée pour ${fullName(e)}.`);
+  });
+}
+function openOffre() {
+  modal("Publier une offre d'emploi", `
+    <div class="field full"><label for="of-t">Intitulé du poste</label><input class="input" id="of-t" value="Gestionnaire de stock"></div>
+    <div class="field"><label for="of-s">Site</label><select class="select" id="of-s">${["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].map(x=>`<option>${x}</option>`).join("")}</select></div>
+    <div class="field"><label for="of-n">Nombre de postes</label><input class="input num" id="of-n" type="number" min="1" value="1"></div>`, v => {
+    if (!v("of-t")) return "Indiquez l'intitulé du poste.";
+    OFFRES.push({t:v("of-t"), site:v("of-s"), n:Math.max(1, +v("of-n") || 1)}); render(); toast(`Offre « ${v("of-t")} » publiée.`);
+  });
+}
+function openCand() {
+  modal("Ajouter un candidat", `
+    <div class="field full"><label for="cd-n">Nom complet</label><input class="input" id="cd-n" value="Nathalie Kabedi"></div>
+    <div class="field full"><label for="cd-o">Offre</label><select class="select" id="cd-o">${OFFRES.map((o,i)=>`<option value="${i}">${esc(o.t)} · ${o.site}</option>`).join("")}</select></div>
+    <div class="field"><label for="cd-sc">Score d'adéquation (0–100)</label><input class="input num" id="cd-sc" type="number" min="0" max="100" value="72"></div>`, v => {
+    if (!v("cd-n")) return "Indiquez le nom du candidat."; const o = OFFRES[+v("cd-o")];
+    RECRU.push({s:"Candidatures", n:v("cd-n"), p:`${o.t} · ${o.site}`, sc:Math.min(100, Math.max(0, +v("cd-sc") || 0))}); render(); toast(`${v("cd-n")} ajouté(e) au pipeline.`);
+  });
+}
+function downloadCSV(name, rows) {
+  const csv = "﻿" + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+  toast(`Export ${name} généré.`);
+}
+function csvPaie() { downloadCSV("journal-paie-2026-11.csv", [["Matricule","Nom","Poste","Catégorie","Base","Absences (j)","H. sup + primes","Brut imposable","CNSS 5 %","IPR","Indemnités","Mutuelle (salarié)","Avance","Net à payer","Charges patronales","Coût employeur"], ...EMPS.map(e => { const c = calc(e); return [e.id, fullName(e), e.poste, GRILLE[e.cat][0], e.base, c.absJ, c.hs + c.prime, c.brutImp, c.cnss, c.ipr, c.indemn, c.mutSal, c.avance, c.net, c.charges, c.cout]; })]); }
+function csvDecl() { const t = totals(); downloadCSV("declarations-2026-11.csv", [["Rubrique","Organisme","Montant (CDF)","Échéance"],["CNSS part salariale","CNSS",t.cnss,"15/12/2026"],["CNSS part patronale","CNSS",t.cnssPat,"15/12/2026"],["IPR","DGI",t.ipr,"15/12/2026"],["IERE","DGI",t.iere,"15/12/2026"],["INPP","INPP",t.inpp,"15/12/2026"],["ONEM","ONEM",t.onem,"15/12/2026"]]); }
+
+const STORE = "mosala-demo-v2";
+function save() { try { localStorage.setItem(STORE, JSON.stringify({EMPS, LEAVES, ATT, RECRU, OFFRES, POINTAGES, CLAIMS, SORTIES, MUT, P:{...P, bareme:undefined}, S:{paieValidee:S.paieValidee, envoyes:S.envoyes, dc:S.dc}})); } catch (e) {} }
+function load() {
+  let d; try { d = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { d = null; } if (!d) return;
+  const put = (arr, src) => { if (Array.isArray(src)) { arr.length = 0; arr.push(...src); } };
+  put(EMPS, d.EMPS); put(LEAVES, d.LEAVES); put(RECRU, d.RECRU); put(OFFRES, d.OFFRES); put(POINTAGES, d.POINTAGES); put(CLAIMS, d.CLAIMS); put(SORTIES, d.SORTIES);
+  if (d.ATT) Object.assign(ATT, d.ATT); if (d.MUT) { MUT.partPat = d.MUT.partPat; put(MUT.plans, d.MUT.plans); }
+  if (d.P) { const {bareme, ...rest} = d.P; Object.assign(P, rest); GRILLE.MO[1] = P.smigJour; }
+  if (d.S) Object.assign(S, d.S);
+}
+
 /* =========================================================
    DOSSIER SALARIÉ (tiroir) & AJOUT
    ========================================================= */
@@ -1073,6 +1325,18 @@ function openEmp(id, tab = "infos") {
       <div><span>Nationalité</span><b>${e.nat}</b></div><div><span>Téléphone</span><b>${e.tel}</b></div>
       <div><span>Situation</span><b>${e.marie ? (e.sexe==="F"?"Mariée":"Marié") : "Célibataire"}</b></div><div><span>Enfants à charge</span><b>${e.enfants}</b></div>
       <div><span>Paiement</span><b>${e.banque}</b></div><div><span>Solde de congés</span><b>${soldeConges(e)} jours</b></div></div>`
+    : tab === "edit" ? `<form class="form" id="edit-form" novalidate>
+      <div class="field full"><label for="ed-poste">Poste</label><input class="input" id="ed-poste" value="${esc(e.poste)}"></div>
+      <div class="field"><label for="ed-base">Salaire de base (CDF)</label><input class="input num" id="ed-base" type="number" value="${e.base}"></div>
+      <div class="field"><label for="ed-prime">Prime mensuelle (CDF)</label><input class="input num" id="ed-prime" type="number" value="${e.prime || 0}"></div>
+      <div class="field"><label for="ed-enf">Enfants à charge</label><input class="input num" id="ed-enf" type="number" min="0" value="${e.enfants}"></div>
+      <div class="field"><label for="ed-mar">Situation</label><select class="select" id="ed-mar"><option value="1" ${e.marie?"selected":""}>Marié(e)</option><option value="0" ${!e.marie?"selected":""}>Célibataire</option></select></div>
+      <div class="field"><label for="ed-tr">Transport / jour (CDF)</label><input class="input num" id="ed-tr" type="number" value="${e.transportJour || 0}"></div>
+      <div class="field"><label for="ed-hs">Heures supplémentaires</label><input class="input num" id="ed-hs" type="number" min="0" value="${e.hs || 0}"></div>
+      <div class="field"><label for="ed-mut">Mutuelle santé</label><select class="select" id="ed-mut"><option value="">Non adhérent</option>${MUT.plans.map(pl=>`<option value="${pl.id}" ${e.mut===pl.id?"selected":""}>${pl.nom}</option>`).join("")}</select></div>
+      <div class="field"><label for="ed-bq">Paiement</label><select class="select" id="ed-bq">${BANKS.map(b=>`<option ${e.banque===b?"selected":""}>${b}</option>`).join("")}</select></div>
+      <span class="err full" id="ed-err"></span>
+      <div class="full" style="display:flex;gap:10px;justify-content:flex-end"><button type="submit" class="btn primary">${IC.check}Enregistrer les modifications</button></div></form>`
     : tab === "contrat" ? `<div class="dl">
       <div><span>Type</span><b>${ctPill(e)}</b></div><div><span>Date d'embauche</span><b>${fdate(e.hire)}</b></div>
       <div><span>Échéance</span><b>${e.fin ? fdate(e.fin) : "Indéterminée"}</b></div><div><span>Ancienneté</span><b>${senTxt(e.hire)}</b></div>
@@ -1089,20 +1353,26 @@ function openEmp(id, tab = "infos") {
       <button class="btn primary" data-act="goto-slip" data-id="${e.id}">${IC.slip}Voir le bulletin complet</button>`;
   layer(`<div class="scrim" data-close><aside class="drawer" role="dialog" aria-label="Dossier salarié">
     <div style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:52px;height:52px;font-size:16px">${initials(e)}</div><div><h2 style="font-size:19px">${esc(fullName(e))}</h2><div style="color:var(--muted)">${esc(e.poste)}</div></div><button class="x" data-close aria-label="Fermer">×</button></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${ctPill(e)}${c.smigOk ? '<span class="pill good">Conforme SMIG</span>' : ""}${e.expat ? '<span class="pill info">Expatrié · IERE</span>' : ""}</div>
-    <div class="tabs" role="tablist">${[["infos","Informations"],["contrat","Contrat"],["paie","Paie"]].map(t => `<button role="tab" aria-selected="${tab===t[0]}" data-act="emp-tab" data-id="${e.id}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${ctPill(e)}${c.plan ? `<span class="pill copper">Mutuelle ${c.plan.nom}</span>` : ""}<button class="btn sm" style="margin-left:auto" data-act="to-decompte" data-id="${e.id}">${IC.exit}Décompte final</button></div>
+    <div style="display:none">${ctPill(e)}${c.smigOk ? '<span class="pill good">Conforme SMIG</span>' : ""}${e.expat ? '<span class="pill info">Expatrié · IERE</span>' : ""}</div>
+    <div class="tabs" role="tablist">${[["infos","Informations"],["contrat","Contrat"],["paie","Paie"],["edit","Modifier"]].map(t => `<button role="tab" aria-selected="${tab===t[0]}" data-act="emp-tab" data-id="${e.id}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
     ${body}</aside></div>`);
+  const f = document.getElementById("edit-form");
+  if (f) f.addEventListener("submit", ev => { ev.preventDefault(); const g = id => document.getElementById(id).value;
+    const base = +g("ed-base"); if (base < smigMois()) { document.getElementById("ed-err").textContent = `Salaire inférieur au SMIG (${cdf(smigMois())} par mois).`; return; }
+    Object.assign(e, {poste:g("ed-poste").trim() || e.poste, base, prime:Math.max(0, +g("ed-prime")||0), enfants:Math.max(0, +g("ed-enf")||0), marie:g("ed-mar")==="1", transportJour:Math.max(0, +g("ed-tr")||0), hs:Math.max(0, +g("ed-hs")||0), mut:g("ed-mut")||null, banque:g("ed-bq")});
+    render(); openEmp(e.id, "paie"); toast(`Dossier de ${fullName(e)} mis à jour. Nouveau net : ${money(calc(e).net)}`); });
 }
-function openAdd() {
+function openAdd(pre = {}) {
   layer(`<div class="scrim modal-wrap" data-close><form class="modal" id="add-form" novalidate>
     <div style="display:flex;align-items:center"><h2 style="font-size:20px">Nouvel employé</h2><button type="button" class="x" data-close aria-label="Fermer">×</button></div>
     <div class="form">
-      <div class="field"><label for="a-pre">Prénom</label><input class="input" id="a-pre" required value="Patience"></div>
-      <div class="field"><label for="a-nom">Nom et post-nom</label><input class="input" id="a-nom" required value="Mwanza Kilolo"></div>
-      <div class="field"><label for="a-poste">Poste</label><input class="input" id="a-poste" required value="Assistante comptable"></div>
+      <div class="field"><label for="a-pre">Prénom</label><input class="input" id="a-pre" required value="${esc(pre.prenom || "Patience")}"></div>
+      <div class="field"><label for="a-nom">Nom et post-nom</label><input class="input" id="a-nom" required value="${esc(pre.nom || "Mwanza Kilolo")}"></div>
+      <div class="field"><label for="a-poste">Poste</label><input class="input" id="a-poste" required value="${esc(pre.poste || "Assistante comptable")}"></div>
       <div class="field"><label for="a-sexe">Sexe</label><select class="select" id="a-sexe"><option value="F">Femme</option><option value="M">Homme</option></select></div>
       <div class="field"><label for="a-dept">Département</label><select class="select" id="a-dept">${Object.entries(D).map(([k,v])=>`<option value="${k}" ${k==="FIN"?"selected":""}>${v}</option>`).join("")}</select></div>
-      <div class="field"><label for="a-site">Site</label><select class="select" id="a-site">${["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].map(s=>`<option>${s}</option>`).join("")}</select></div>
+      <div class="field"><label for="a-site">Site</label><select class="select" id="a-site">${["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].map(s=>`<option ${pre.site===s?"selected":""}>${s}</option>`).join("")}</select></div>
       <div class="field"><label for="a-cat">Catégorie (grille 2026)</label><select class="select" id="a-cat">${Object.entries(GRILLE).filter(([k])=>k!=="HC").map(([k,v])=>`<option value="${k}" ${k==="SQ3"?"selected":""}>${v[0]} — ${nf0.format(v[1])} CDF/j</option>`).join("")}</select></div>
       <div class="field"><label for="a-base">Salaire de base mensuel (CDF)</label><input class="input num" id="a-base" type="number" value="${GRILLE.SQ3[1]*26}"><span class="err" id="a-err"></span></div>
       <div class="field"><label for="a-ct">Contrat</label><select class="select" id="a-ct"><option value="Essai">CDI avec période d'essai</option><option>CDI</option><option>CDD</option></select></div>
@@ -1118,7 +1388,7 @@ function openAdd() {
     if (!v("a-pre") || !v("a-nom") || !v("a-poste")) { err.textContent = "Renseignez le prénom, le nom et le poste."; return; }
     if (base < smigMois()) { err.textContent = `Salaire inférieur au SMIG (${cdf(smigMois())} par mois). Augmentez le montant.`; return; }
     const ct = v("a-ct");
-    const e = { id:"LLM-" + (1001 + EMPS.length), prenom:v("a-pre"), nom:v("a-nom"), sexe:v("a-sexe"), poste:v("a-poste"), dept:v("a-dept"), site:v("a-site"), cat:v("a-cat"), base, hire:"2026-12-01", contrat:ct, fin: ct==="CDI" ? null : ct==="CDD" ? "2027-11-30" : "2027-03-01", enfants:+v("a-enf")||0, marie:false, expat:false, nat:"Congolaise", hs:0, prime:0, transportJour:3000, avance:0, banque:"Rawbank", tel:"+243 81 000 0000", cnss:"En cours d'immatriculation", pris:0 };
+    const e = { mut:"ESS", id:"LLM-" + (1001 + EMPS.length + SORTIES.length + 50), prenom:v("a-pre"), nom:v("a-nom"), sexe:v("a-sexe"), poste:v("a-poste"), dept:v("a-dept"), site:v("a-site"), cat:v("a-cat"), base, hire:"2026-12-01", contrat:ct, fin: ct==="CDI" ? null : ct==="CDD" ? "2027-11-30" : "2027-03-01", enfants:+v("a-enf")||0, marie:false, expat:false, nat:"Congolaise", hs:0, prime:0, transportJour:3000, avance:0, banque:"Rawbank", tel:"+243 81 000 0000", cnss:"En cours d'immatriculation", pris:0 };
     EMPS.push(e); ATT[e.id] = DAYS.map(() => "P"); closeLayer(); render();
     toast(`${fullName(e)} a été ajouté(e). Net estimé : ${money(calc(e).net)}`);
   });
@@ -1143,6 +1413,11 @@ function render() {
   if (v.after) v.after();
   if (S.view === "simulateur") { renderSim(); bindSim(); }
   if (S.view === "employes") bindEmpFilters();
+  if (S.view === "mutuelles") bindMut();
+  if (S.view === "decompte") bindDecompte();
+  if (S.view === "presences") { const f = document.getElementById("pt-form"); f.addEventListener("submit", ev => { ev.preventDefault(); const id = document.getElementById("pt-emp").value, type = document.getElementById("pt-type").value, h = document.getElementById("pt-h").value || "08:00";
+    POINTAGES.unshift({e:id, type, h}); if (type === "Arrivée") ATT[id][DAYS.length - 1] = h > "08:15" ? "R" : "P"; render(); toast(`${type} de ${fullName(byId(id))} enregistrée à ${h}${type === "Arrivée" && h > "08:15" ? " (retard)" : ""}.`); }); }
+  save();
   if (S.view === "aide") { renderFAQ(); document.getElementById("faq-q").addEventListener("input", ev => { S.faqQ = ev.target.value; renderFAQ(); }); }
   if (S.view === "bulletins") document.getElementById("slip-sel").addEventListener("change", ev => { S.slip = +ev.target.value; render(); });
 }
@@ -1162,11 +1437,27 @@ document.addEventListener("click", ev => {
   const t = ev.target;
   if (t.closest("[data-close]") && (t.hasAttribute("data-close") || t.closest("button[data-close]"))) { if (t === t.closest("[data-close]") || t.closest("button[data-close]")) { closeLayer(); return; } }
   const g = t.closest("[data-go]"); if (g) { ev.preventDefault(); go(g.dataset.go); return; }
+  const cell = t.closest("[data-cell]"); if (cell) { const [id, j] = cell.dataset.cell.split("|"); const order = ["P","R","A","M","C"]; ATT[id][+j] = order[(order.indexOf(ATT[id][+j]) + 1) % order.length]; render(); const x = ATT[id][+j]; toast(`${fullName(byId(id))}, ${DAYS[+j]} novembre : ${ATT_LBL[x]}${x === "A" ? ` · retenue de ${money(byId(id).base / P.joursMois)}` : ""}.`); return; }
   const em = t.closest("[data-emp]"); if (em) { openEmp(em.dataset.emp); return; }
   const sl = t.closest("[data-slip]"); if (sl) { S.slip = +sl.dataset.slip; go("bulletins"); return; }
   const a = t.closest("[data-act]"); if (!a) return;
   const act = a.dataset.act;
   if (act === "mode") { const d = document.documentElement.getAttribute("data-mode") === "dark"; setMode(d ? "light" : "dark"); return; }
+  if (act === "new-leave") { openLeave(); return; }
+  if (act === "add-offre") { openOffre(); return; }
+  if (act === "add-cand") { openCand(); return; }
+  if (act === "cand-move") { const r = RECRU[+a.dataset.i]; const cols = ["Candidatures","Présélection","Entretien","Offre","Embauché"]; const ni = Math.min(4, Math.max(0, cols.indexOf(r.s) + (+a.dataset.d))); r.s = cols[ni]; render();
+    if (r.s === "Embauché") { const [poste, site] = r.p.split(" · "); const parts = r.n.split(" "); openAdd({prenom:parts[0], nom:parts.slice(1).join(" "), poste, site}); toast(`${r.n} recruté(e) : complétez son dossier salarié.`); } return; }
+  if (act === "claim-ok" || act === "claim-ko") { const cl = CLAIMS[+a.dataset.i]; const e = byName(cl.e); const pl = MUT.plans.find(x => x.id === e.mut);
+    if (act === "claim-ok") { cl.statut = "Remboursé"; cl.rb = Math.round(cl.montant * pl.taux); } else cl.statut = "Refusé"; render(); toast(act === "claim-ok" ? `Remboursement de ${money(cl.rb)} validé pour ${fullName(e)}.` : `Demande de ${fullName(e)} refusée.`); return; }
+  if (act === "to-decompte") { S.dc = {...(S.dc || {motif:"demission", date:"2026-12-31", preavis:"paye", conv:0}), id:a.dataset.id}; go("decompte"); return; }
+  if (act === "dc-valider") { const e = byId(S.dc.id); const r = decompte(e, S.dc); const idx = EMPS.indexOf(e); EMPS.splice(idx, 1); SORTIES.push({...e, sortie:{...S.dc, net:r.net}});
+    S.slip = Math.min(S.slip, EMPS.length - 1); S.dc.id = EMPS[0].id; render(); toast(`Sortie de ${fullName(e)} validée. Net du décompte : ${money(r.net)}. Effectif : ${EMPS.length}.`); return; }
+  if (act === "dc-annuler") { const x = SORTIES.splice(+a.dataset.i, 1)[0]; delete x.sortie; EMPS.push(x); render(); toast(`${fullName(x)} réintégré(e) dans l'effectif.`); return; }
+  if (act === "send-slips") { S.envoyes = true; render(); toast(`${EMPS.length} bulletins envoyés par e-mail et SMS.`); return; }
+  if (act === "csv-paie") { csvPaie(); return; }
+  if (act === "csv-decl") { csvDecl(); return; }
+  if (act === "reset-demo") { try { localStorage.removeItem(STORE); localStorage.removeItem("mosala-welcome"); } catch (e) {} location.reload(); return; }
   if (act === "notif") { toast("3 congés à valider · 3 fins de contrat · déclarations dues le 15/12"); return; }
   if (act === "tour") { startTour(+(a.dataset.step || 0)); return; }
   if (act === "tour-next") { if (tourI >= TOUR.length - 1) { endTour(); toast("Visite terminée. Retrouvez-la à tout moment dans Aide & FAQ."); } else { tourI++; showStep(); } return; }
@@ -1204,6 +1495,7 @@ function applyMode(m) { const r = document.documentElement; if (m === "dark") r.
   const b = document.getElementById("mode-btn"); b.setAttribute("aria-label", m === "dark" ? "Passer en mode clair" : "Passer en mode sombre"); b.innerHTML = m === "dark" ? SUN : MOON; }
 function setMode(m) { applyMode(m); try { localStorage.setItem("mosala-mode", m); } catch (e) {} render(); }
 (function(){ let m = "light"; try { m = localStorage.getItem("mosala-mode") || "light"; } catch (e) {} applyMode(m); })();
+load();
 S.view = V[location.hash.slice(1)] ? location.hash.slice(1) : "dashboard";
 render();
 </script>
