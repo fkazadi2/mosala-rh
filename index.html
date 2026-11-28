@@ -56,7 +56,7 @@ a{color:var(--brand-2)}
 .nav button:focus-visible{outline:2px solid #6f97ff}
 .nav svg{width:18px;height:18px;flex:none}
 .nav .badge{margin-left:auto;background:#e5925a;color:#1b0f05;font-size:11px;font-weight:700;border-radius:20px;padding:0 7px;line-height:18px}
-.side-foot{margin-top:auto;border-top:1px solid var(--side-line);padding:14px 8px 0;font-size:12px;display:flex;gap:10px;align-items:center}
+.side-foot{all:unset;box-sizing:border-box;cursor:pointer;width:100%;margin-top:auto;border-top:1px solid var(--side-line);padding:14px 8px 0;font-size:12px;display:flex;gap:10px;align-items:center}
 .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;background:var(--brand-soft);color:var(--brand)}
 .side-foot .avatar{background:#22397a;color:#fff}
 .side-foot b{color:var(--side-hi);display:block;font-size:13px}
@@ -232,6 +232,22 @@ tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;backgr
 :root[data-mode="dark"] .c-M{background:#2a1f42;color:#b896f0}
 .pt-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
 @media (max-width:700px){.pt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ro-banner{display:flex;gap:10px;align-items:center;background:var(--brand-soft);color:var(--brand-2);border-radius:10px;padding:10px 14px;font-size:13px}
+.ro-banner svg{width:18px;height:18px;flex:none}
+.readonly form,.readonly [data-plan],.readonly [data-mut-emp],.readonly #mut-pat{pointer-events:none;opacity:.6}
+.perm-sel{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12.5px;font-weight:600;background:var(--surface)}
+.perm-sel.edit{color:var(--good);background:var(--good-soft);border-color:transparent}
+.perm-sel.view{color:var(--brand-2);background:var(--brand-soft);border-color:transparent}
+.perm-sel.none{color:var(--muted)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.switch input{width:18px;height:18px;accent-color:var(--brand-2)}
+.prof-cards{grid-template-columns:repeat(5,minmax(0,1fr))}
+.prof-card{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.prof-card[aria-pressed="true"]{border-color:var(--brand-2);box-shadow:0 0 0 3px var(--brand-soft)}
+.prof-card b{font-family:var(--f-display)}
+.prof-card span{color:var(--muted);font-size:12.5px}
+@media (max-width:1180px){.prof-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.prof-cards{grid-template-columns:minmax(0,1fr)}}
 button.cell{border:0;cursor:pointer;padding:0;font:inherit;font-size:10px;font-weight:700}
 button.cell:hover{outline:2px solid var(--brand-2);outline-offset:1px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
@@ -350,7 +366,7 @@ details.faq div b{color:var(--ink)}
   <aside class="side">
     <div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M12 7.5 16.5 12 12 16.5 7.5 12z" fill="#fff" fill-opacity=".9"/></svg></div><div><b>Mosala RH</b><small>Gestion RH &amp; Paie · RDC</small></div></div>
     <nav class="nav" id="nav" aria-label="Modules"></nav>
-    <div class="side-foot"><div class="avatar">EM</div><div><b>Esther Mwamba</b>Directrice RH</div></div>
+    <button class="side-foot" id="side-foot" data-go="profils" aria-label="Mon profil"></button>
   </aside>
   <div class="main">
     <header class="top">
@@ -628,12 +644,15 @@ const IC = {
 
 const NAV = [
   ["dashboard","Tableau de bord",IC.dash,"Pilotage"],["employes","Employés",IC.users],["contrats","Contrats",IC.file],["presences","Présences & congés",IC.cal],["mutuelles","Mutuelles santé",IC.heart],["recrutement","Recrutement",IC.recru],
-  ["paie","Paie du mois",IC.pay,"Paie"],["bulletins","Bulletins de paie",IC.slip],["simulateur","Simulateur de salaire",IC.calc],["decompte","Décompte final",IC.exit],["rapports","Rapports & déclarations",IC.chart,"Analyse"],["parametres","Paramètres légaux",IC.gear],["aide","Aide & FAQ",IC.help,"Support"]
+  ["paie","Paie du mois",IC.pay,"Paie"],["bulletins","Bulletins de paie",IC.slip],["simulateur","Simulateur de salaire",IC.calc],["decompte","Décompte final",IC.exit],["rapports","Rapports & déclarations",IC.chart,"Analyse"],["parametres","Paramètres légaux",IC.gear],["profils","Profils & accès",IC.shield,"Administration"],["aide","Aide & FAQ",IC.help,"Support"]
 ];
 function renderNav() {
   const pend = LEAVES.filter(l => l.statut === "En attente").length;
-  document.getElementById("nav").innerHTML = NAV.map(n => (n[3] ? `<div class="nav-label">${n[3]}</div>` : "") +
-    `<button data-go="${n[0]}" ${S.view === n[0] ? 'aria-current="page"' : ""}>${n[2]}<span>${n[1]}</span>${n[0]==="presences" && pend ? `<span class="badge">${pend}</span>` : ""}</button>`).join("");
+  let grp = "", shown = "";
+  document.getElementById("nav").innerHTML = NAV.map(n => { if (n[3]) grp = n[3]; if (perm(n[0]) === "none") return ""; const lbl = grp !== shown ? (shown = grp, `<div class="nav-label">${grp}</div>`) : "";
+    return lbl + `<button data-go="${n[0]}" ${S.view === n[0] ? 'aria-current="page"' : ""}>${n[2]}<span>${n[1]}</span>${n[0]==="presences" && pend ? `<span class="badge">${pend}</span>` : ""}</button>`; }).join("");
+  const u = curUser(), pr = PROFILS.find(x => x.id === u.profil);
+  document.getElementById("side-foot").innerHTML = `<div class="avatar">${u.nom.split(" ").map(w=>w[0]).slice(0,2).join("")}</div><div><b>${esc(u.nom)}</b>${esc(pr.nom)}</div>`;
 }
 
 /* =========================================================
@@ -669,7 +688,7 @@ V.dashboard = () => {
   const deptAgg = Object.keys(D).map(k => ({k, n: EMPS.filter(e => e.dept === k).length, m: EMPS.filter(e => e.dept === k).reduce((s, e) => s + calc(e).brutTotal, 0)})).sort((a,b) => b.m - a.m);
   const maxD = deptAgg[0].m;
   return `
-  <div class="page-head"><div><div class="eyebrow">Samedi 28 novembre 2026</div><h1>Bonjour Esther</h1><p>Vue d'ensemble au 28 novembre 2026. La paie de novembre est calculée et prête à être validée.</p></div>
+  <div class="page-head"><div><div class="eyebrow">Samedi 28 novembre 2026</div><h1>Bonjour ${esc(curUser().nom.split(" ")[0])}</h1><p>Vue d'ensemble au 28 novembre 2026. La paie de novembre est calculée et prête à être validée.</p></div>
   <div class="actions"><button class="btn" data-go="rapports">${IC.chart}Déclarations du mois</button><button class="btn primary" data-go="paie">${IC.pay}Ouvrir la paie</button></div></div>
 
   ${welcomeOpen() ? `<div class="welcome" id="welcome"><div class="welcome-ic">${IC.play}</div><div><b>Nouveau sur Mosala RH ?</b><span>Suivez la visite guidée : 2 minutes pour découvrir la paie, les congés, les bulletins et les déclarations.</span></div><div class="welcome-act"><button class="btn copper" data-act="tour">Démarrer la visite</button><button class="btn" data-act="welcome-close">Plus tard</button></div></div>` : ""}
@@ -1037,7 +1056,8 @@ const FAQ = [
   ["Mes modifications sont-elles conservées ?", "Oui, dans ce navigateur : employés, congés, présences, paramètres, mutuelles et sorties sont sauvegardés automatiquement. Le bouton « Réinitialiser la démo » dans Paramètres légaux restaure les données d'origine."]
  ]],
  ["Utiliser la plateforme", [
-  ["Comment relancer la visite guidée ?", "Cliquez sur « Visite guidée » en haut de l'écran, ou sur « Démarrer la visite » ci-dessus. Vous pouvez la quitter à tout moment avec Échap et naviguer avec les flèches du clavier."],
+  ["Comment relancer la visite guidée ?", "La visite démarre automatiquement à la première ouverture. Pour la relancer, cliquez sur « Visite guidée » en haut de l'écran ou sur « Démarrer la visite » ci-dessus. Vous pouvez la quitter à tout moment avec Échap et naviguer avec les flèches du clavier."],
+  ["Comment gérer les profils et les droits ?", "Dans « Profils & accès », chaque profil (Administrateur, DRH, Gestionnaire de paie, Manager, Salarié) a un droit par module : Modifier, Lecture ou Aucun accès. Le menu et les actions s'adaptent aussitôt. Le bouton « Voir en tant que » affiche la plateforme avec les droits d'un utilisateur, pour vérifier ce qu'il verra."],
   ["Puis-je modifier les taux légaux ?", "Oui. Dans « Paramètres légaux », modifiez le SMIG, les taux CNSS, ONEM, le logement ou le taux de change, puis cliquez sur « Appliquer ». La paie, les bulletins, le simulateur et les rapports sont recalculés instantanément."],
   ["Les données affichées sont-elles réelles ?", "Non. Cette démonstration utilise une entreprise et des salariés entièrement fictifs. En production, Mosala RH fonctionne avec vos propres données, des accès par rôle (DRH, paie, manager, salarié) et des sauvegardes quotidiennes."]
  ]]
@@ -1094,7 +1114,8 @@ const TOUR = [
 ];
 let tourI = -1;
 function startTour(i = 0) { closeLayer(); tourI = i; showStep(); }
-function endTour() { tourI = -1; document.getElementById("tour").innerHTML = ""; }
+function endTour() { tourI = -1; document.getElementById("tour").innerHTML = ""; try { localStorage.setItem("mosala-tour-done", "1"); localStorage.setItem("mosala-welcome", "0"); } catch (e) {} document.getElementById("welcome")?.remove(); }
+function tourDone() { try { return localStorage.getItem("mosala-tour-done") === "1"; } catch (e) { return false; } }
 function showStep() {
   const s = TOUR[tourI];
   if (S.view !== s.v) go(s.v);
@@ -1126,7 +1147,7 @@ function placeStep() {
 }
 addEventListener("resize", () => placeStep());
 addEventListener("scroll", () => { if (tourI >= 0) placeStep(); }, {passive:true});
-function welcomeOpen() { try { return localStorage.getItem("mosala-welcome") !== "0"; } catch (e) { return true; } }
+function welcomeOpen() { try { return localStorage.getItem("mosala-welcome") !== "0" && localStorage.getItem("mosala-tour-done") !== "1"; } catch (e) { return true; } }
 
 
 /* =========================================================
@@ -1304,14 +1325,104 @@ function csvPaie() { downloadCSV("journal-paie-2026-11.csv", [["Matricule","Nom"
 function csvDecl() { const t = totals(); downloadCSV("declarations-2026-11.csv", [["Rubrique","Organisme","Montant (CDF)","Échéance"],["CNSS part salariale","CNSS",t.cnss,"15/12/2026"],["CNSS part patronale","CNSS",t.cnssPat,"15/12/2026"],["IPR","DGI",t.ipr,"15/12/2026"],["IERE","DGI",t.iere,"15/12/2026"],["INPP","INPP",t.inpp,"15/12/2026"],["ONEM","ONEM",t.onem,"15/12/2026"]]); }
 
 const STORE = "mosala-demo-v2";
-function save() { try { localStorage.setItem(STORE, JSON.stringify({EMPS, LEAVES, ATT, RECRU, OFFRES, POINTAGES, CLAIMS, SORTIES, MUT, P:{...P, bareme:undefined}, S:{paieValidee:S.paieValidee, envoyes:S.envoyes, dc:S.dc}})); } catch (e) {} }
+function save() { try { localStorage.setItem(STORE, JSON.stringify({EMPS, LEAVES, ATT, RECRU, OFFRES, POINTAGES, CLAIMS, SORTIES, MUT, P:{...P, bareme:undefined}, USERS, PROFILS, ME, S:{paieValidee:S.paieValidee, envoyes:S.envoyes, dc:S.dc, user:S.user, audit:S.audit}})); } catch (e) {} }
 function load() {
   let d; try { d = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { d = null; } if (!d) return;
   const put = (arr, src) => { if (Array.isArray(src)) { arr.length = 0; arr.push(...src); } };
   put(EMPS, d.EMPS); put(LEAVES, d.LEAVES); put(RECRU, d.RECRU); put(OFFRES, d.OFFRES); put(POINTAGES, d.POINTAGES); put(CLAIMS, d.CLAIMS); put(SORTIES, d.SORTIES);
   if (d.ATT) Object.assign(ATT, d.ATT); if (d.MUT) { MUT.partPat = d.MUT.partPat; put(MUT.plans, d.MUT.plans); }
   if (d.P) { const {bareme, ...rest} = d.P; Object.assign(P, rest); GRILLE.MO[1] = P.smigJour; }
-  if (d.S) Object.assign(S, d.S);
+  if (d.S) Object.assign(S, d.S); put(USERS, d.USERS); put(PROFILS, d.PROFILS); if (d.ME) Object.assign(ME, d.ME);
+}
+
+
+/* =========================================================
+   PROFILS & ACCÈS
+   ========================================================= */
+const MODULES = [["dashboard","Tableau de bord"],["employes","Employés"],["contrats","Contrats"],["presences","Présences & congés"],["mutuelles","Mutuelles santé"],["recrutement","Recrutement"],["paie","Paie du mois"],["bulletins","Bulletins de paie"],["simulateur","Simulateur de salaire"],["decompte","Décompte final"],["rapports","Rapports & déclarations"],["parametres","Paramètres légaux"],["profils","Profils & accès"],["aide","Aide & FAQ"]];
+const mk = (def, over) => Object.fromEntries(MODULES.map(([k]) => [k, over[k] || def]));
+const PROFILS = [
+  {id:"admin", nom:"Administrateur", desc:"Accès complet, gère les utilisateurs et les paramètres.", perm:mk("edit", {})},
+  {id:"drh", nom:"Directrice / Directeur RH", desc:"Pilote toute la fonction RH et valide la paie.", perm:mk("edit", {})},
+  {id:"paie", nom:"Gestionnaire de paie", desc:"Calcule la paie, les bulletins, les déclarations et les sorties.", perm:mk("view", {mutuelles:"edit", paie:"edit", bulletins:"edit", simulateur:"edit", decompte:"edit", rapports:"edit", parametres:"edit", recrutement:"none", profils:"none"})},
+  {id:"manager", nom:"Manager", desc:"Suit son équipe : présences, congés et recrutement.", perm:mk("none", {dashboard:"view", employes:"view", contrats:"view", presences:"edit", recrutement:"edit", aide:"view"})},
+  {id:"salarie", nom:"Salarié", desc:"Consulte ses bulletins, ses congés et sa mutuelle.", perm:mk("none", {presences:"view", mutuelles:"view", bulletins:"view", aide:"view"})}
+];
+const USERS = [
+  {nom:"Esther Mwamba", email:"e.mwamba@lualaba-demo.cd", profil:"drh", actif:true, last:"Aujourd'hui, 16:12", mfa:true},
+  {nom:"Jean-Pierre Mukendi", email:"jp.mukendi@lualaba-demo.cd", profil:"admin", actif:true, last:"Hier, 18:40", mfa:true},
+  {nom:"Nadège Mbombo", email:"n.mbombo@lualaba-demo.cd", profil:"paie", actif:true, last:"Aujourd'hui, 15:03", mfa:true},
+  {nom:"Rachel Mujinga", email:"r.mujinga@lualaba-demo.cd", profil:"drh", actif:true, last:"Il y a 3 jours", mfa:false},
+  {nom:"Christian Ilunga", email:"c.ilunga@lualaba-demo.cd", profil:"manager", actif:true, last:"Aujourd'hui, 09:27", mfa:false},
+  {nom:"Blaise Katumba", email:"b.katumba@lualaba-demo.cd", profil:"manager", actif:true, last:"Il y a 2 jours", mfa:false},
+  {nom:"Josué Mumbere", email:"j.mumbere@lualaba-demo.cd", profil:"salarie", actif:true, last:"Il y a 5 jours", mfa:false},
+  {nom:"Prisca Mayele", email:"p.mayele@lualaba-demo.cd", profil:"salarie", actif:false, last:"Il y a 2 mois", mfa:false}
+];
+const ME = {tel:"+243 81 555 0101", langue:"Français", notifs:{conges:true, contrats:true, fiscal:true, mutuelle:false}};
+const curUser = () => USERS[S.user || 0] || USERS[0];
+function perm(mod) { const pr = PROFILS.find(x => x.id === curUser().profil); return pr && pr.perm[mod] ? pr.perm[mod] : "edit"; }
+function logA(t) { S.audit = [["À l'instant", curUser().nom, t]].concat(S.audit || []).slice(0, 8); }
+const PERM_LBL = {edit:"Modifier", view:"Lecture", none:"Aucun accès"};
+
+V.profils = () => {
+  const u = curUser(); const canEdit = perm("profils") === "edit";
+  return `<div class="page-head"><div><div class="eyebrow">Administration</div><h1>Profils &amp; accès</h1><p>Définissez ce que chaque profil peut voir et modifier, gérez les comptes utilisateurs et vos préférences. Basculez sur un autre utilisateur pour voir la plateforme avec ses droits.</p></div>
+  <div class="actions"><button class="btn primary" data-act="invite">${IC.plus}Inviter un utilisateur</button></div></div>
+  <section class="grid prof-cards">${PROFILS.map(pr => { const n = USERS.filter(x => x.profil === pr.id && x.actif).length; const mods = Object.values(pr.perm).filter(v => v !== "none").length;
+    return `<div class="card prof-card"><b>${pr.nom}</b><span>${pr.desc}</span><span style="margin-top:auto"><span class="pill info">${n} utilisateur${n>1?"s":""}</span> <span class="pill neutral">${mods}/${MODULES.length} modules</span></span></div>`; }).join("")}</section>
+  <div class="card"><div class="card-head"><h3>Droits par module</h3><span class="sub">${canEdit ? "Modifiez une case : la navigation et les actions s'adaptent immédiatement" : "Lecture seule pour votre profil"}</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Module</th>${PROFILS.map(pr => `<th>${pr.nom}</th>`).join("")}</tr></thead><tbody>
+    ${MODULES.map(([k, l]) => `<tr><td><b style="font-weight:600">${l}</b></td>${PROFILS.map(pr => { const v = pr.perm[k]; const locked = pr.id === "admin" || (k === "profils" && pr.id === "drh");
+      return `<td><select class="perm-sel ${v}" data-perm="${pr.id}|${k}" ${!canEdit || locked ? "disabled" : ""} aria-label="${pr.nom}, ${l}">${["edit","view","none"].map(o => `<option value="${o}" ${v===o?"selected":""}>${PERM_LBL[o]}</option>`).join("")}</select></td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div>
+    <div class="note" style="margin-top:12px">Les droits de l'Administrateur et l'accès de la DRH à cet écran sont verrouillés pour éviter de perdre l'accès à l'administration.</div></div>
+  <div class="card"><div class="card-head"><h3>Utilisateurs</h3><span class="sub">${USERS.filter(x=>x.actif).length} actifs sur ${USERS.length}</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Utilisateur</th><th>Profil</th><th>Dernière connexion</th><th>Double authentification</th><th>Statut</th><th></th></tr></thead><tbody>
+      ${USERS.map((x, i) => `<tr><td><div class="who"><div class="avatar">${x.nom.split(" ").map(w=>w[0]).slice(0,2).join("")}</div><div><b>${esc(x.nom)}${i === (S.user||0) ? ' <span class="pill copper">Vous</span>' : ""}</b><span>${esc(x.email)}</span></div></div></td>
+        <td><select class="select" data-user-prof="${i}" ${canEdit && i !== (S.user||0) ? "" : "disabled"} aria-label="Profil de ${esc(x.nom)}">${PROFILS.map(pr => `<option value="${pr.id}" ${x.profil===pr.id?"selected":""}>${pr.nom}</option>`).join("")}</select></td>
+        <td>${x.last}</td><td>${x.mfa ? '<span class="pill good">Activée</span>' : '<span class="pill warn">Désactivée</span>'}</td>
+        <td><button class="btn sm ${x.actif ? "ghost-good" : "ghost-bad"}" data-act="user-toggle" data-i="${i}" ${i === (S.user||0) ? "disabled" : ""}>${x.actif ? "Actif" : "Suspendu"}</button></td>
+        <td><button class="btn sm" data-act="switch-user" data-i="${i}" ${!x.actif || i === (S.user||0) ? "disabled" : ""}>Voir en tant que</button></td></tr>`).join("")}
+      </tbody></table></div></div>
+  <section class="grid g-2">
+    <div class="card" style="align-self:start"><div class="card-head"><h3>Journal des accès</h3><span class="sub">Traçabilité des actions sensibles</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Quand</th><th>Utilisateur</th><th>Action</th></tr></thead><tbody>
+      ${(S.audit || []).concat([["Aujourd'hui, 16:12","Esther Mwamba","Validation de la paie de novembre"],["Aujourd'hui, 15:03","Nadège Mbombo","Export de la déclaration CNSS"],["Aujourd'hui, 09:27","Christian Ilunga","Approbation d'un congé (Opérations)"],["Hier, 18:40","Jean-Pierre Mukendi","Mise à jour du taux de change"],["Il y a 3 jours","Rachel Mujinga","Consultation du dossier LLM-1012"]]).slice(0,8).map(r => `<tr><td>${r[0]}</td><td><b style="font-weight:600">${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join("")}
+      </tbody></table></div></div>
+    <div class="card" style="align-self:start"><div class="card-head"><h3>Mon profil</h3><span class="right pill info">${PROFILS.find(x=>x.id===u.profil).nom}</span></div>
+      <form class="form" id="me-form" novalidate>
+        <div class="field full"><label for="me-nom">Nom complet</label><input class="input" id="me-nom" value="${esc(u.nom)}"></div>
+        <div class="field full"><label for="me-mail">E-mail</label><input class="input" id="me-mail" type="email" value="${esc(u.email)}"></div>
+        <div class="field"><label for="me-tel">Téléphone</label><input class="input" id="me-tel" value="${esc(ME.tel)}"></div>
+        <div class="field"><label for="me-lang">Langue</label><select class="select" id="me-lang"><option>Français</option><option disabled>English (bientôt)</option></select></div>
+        <div class="full">
+          <div class="switch"><label for="me-n1">Alerte pour les congés à valider</label><input type="checkbox" id="me-n1" ${ME.notifs.conges?"checked":""}></div>
+          <div class="switch"><label for="me-n2">Alerte de fin de contrat (60 jours)</label><input type="checkbox" id="me-n2" ${ME.notifs.contrats?"checked":""}></div>
+          <div class="switch"><label for="me-n3">Rappel des échéances CNSS et DGI</label><input type="checkbox" id="me-n3" ${ME.notifs.fiscal?"checked":""}></div>
+          <div class="switch"><label for="me-n4">Remboursements mutuelle à traiter</label><input type="checkbox" id="me-n4" ${ME.notifs.mutuelle?"checked":""}></div>
+          <div class="switch"><label for="me-mfa">Double authentification (SMS)</label><input type="checkbox" id="me-mfa" ${u.mfa?"checked":""}></div>
+        </div>
+        <span class="err full" id="me-err"></span>
+        <div class="full" style="display:flex;justify-content:flex-end"><button class="btn primary" type="submit">${IC.check}Enregistrer mon profil</button></div>
+      </form></div>
+  </section>`;
+};
+function bindProfils() {
+  document.querySelectorAll("[data-perm]").forEach(el => el.addEventListener("change", () => { const [pid, k] = el.dataset.perm.split("|"); const pr = PROFILS.find(x => x.id === pid); pr.perm[k] = el.value; logA(`Droit modifié : ${pr.nom} · ${MODULES.find(m => m[0] === k)[1]} → ${PERM_LBL[el.value]}`); render(); toast(`${pr.nom} · ${MODULES.find(m => m[0] === k)[1]} : ${PERM_LBL[el.value]}.`); }));
+  document.querySelectorAll("[data-user-prof]").forEach(el => el.addEventListener("change", () => { const x = USERS[+el.dataset.userProf]; x.profil = el.value; logA(`Profil de ${x.nom} changé`); render(); toast(`${x.nom} est maintenant ${PROFILS.find(p => p.id === x.profil).nom}.`); }));
+  const f = document.getElementById("me-form"); if (f) f.addEventListener("submit", ev => { ev.preventDefault(); const u = curUser(); const g = id => document.getElementById(id);
+    if (!g("me-nom").value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g("me-mail").value.trim())) { g("me-err").textContent = "Indiquez un nom et une adresse e-mail valide."; return; }
+    u.nom = g("me-nom").value.trim(); u.email = g("me-mail").value.trim(); u.mfa = g("me-mfa").checked; ME.tel = g("me-tel").value.trim();
+    ME.notifs = {conges:g("me-n1").checked, contrats:g("me-n2").checked, fiscal:g("me-n3").checked, mutuelle:g("me-n4").checked}; render(); toast("Profil enregistré."); });
+}
+function openInvite() {
+  modal("Inviter un utilisateur", `
+    <div class="field full"><label for="iv-nom">Nom complet</label><input class="input" id="iv-nom" value="Héritier Kabamba"></div>
+    <div class="field full"><label for="iv-mail">E-mail professionnel</label><input class="input" id="iv-mail" type="email" value="h.kabamba@lualaba-demo.cd"></div>
+    <div class="field full"><label for="iv-prof">Profil</label><select class="select" id="iv-prof">${PROFILS.map(pr => `<option value="${pr.id}" ${pr.id==="manager"?"selected":""}>${pr.nom}</option>`).join("")}</select></div>`, v => {
+    if (!v("iv-nom") || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("iv-mail"))) return "Indiquez un nom et une adresse e-mail valide.";
+    logA(`Invitation de ${v("iv-nom")}`); USERS.push({nom:v("iv-nom"), email:v("iv-mail"), profil:v("iv-prof"), actif:true, last:"Invitation envoyée", mfa:false}); render(); toast(`Invitation envoyée à ${v("iv-mail")}.`);
+  });
 }
 
 /* =========================================================
@@ -1353,9 +1464,9 @@ function openEmp(id, tab = "infos") {
       <button class="btn primary" data-act="goto-slip" data-id="${e.id}">${IC.slip}Voir le bulletin complet</button>`;
   layer(`<div class="scrim" data-close><aside class="drawer" role="dialog" aria-label="Dossier salarié">
     <div style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:52px;height:52px;font-size:16px">${initials(e)}</div><div><h2 style="font-size:19px">${esc(fullName(e))}</h2><div style="color:var(--muted)">${esc(e.poste)}</div></div><button class="x" data-close aria-label="Fermer">×</button></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${ctPill(e)}${c.plan ? `<span class="pill copper">Mutuelle ${c.plan.nom}</span>` : ""}<button class="btn sm" style="margin-left:auto" data-act="to-decompte" data-id="${e.id}">${IC.exit}Décompte final</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${ctPill(e)}${c.plan ? `<span class="pill copper">Mutuelle ${c.plan.nom}</span>` : ""}${perm("decompte") === "edit" ? `<button class="btn sm" style="margin-left:auto" data-act="to-decompte" data-id="${e.id}">${IC.exit}Décompte final</button>` : ""}</div>
     <div style="display:none">${ctPill(e)}${c.smigOk ? '<span class="pill good">Conforme SMIG</span>' : ""}${e.expat ? '<span class="pill info">Expatrié · IERE</span>' : ""}</div>
-    <div class="tabs" role="tablist">${[["infos","Informations"],["contrat","Contrat"],["paie","Paie"],["edit","Modifier"]].map(t => `<button role="tab" aria-selected="${tab===t[0]}" data-act="emp-tab" data-id="${e.id}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
+    <div class="tabs" role="tablist">${[["infos","Informations"],["contrat","Contrat"],...(perm("paie") !== "none" ? [["paie","Paie"]] : []),...(perm("employes") === "edit" ? [["edit","Modifier"]] : [])].map(t => `<button role="tab" aria-selected="${tab===t[0]}" data-act="emp-tab" data-id="${e.id}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
     ${body}</aside></div>`);
   const f = document.getElementById("edit-form");
   if (f) f.addEventListener("submit", ev => { ev.preventDefault(); const g = id => document.getElementById(id).value;
@@ -1408,12 +1519,16 @@ function render() {
   document.getElementById("rate-lbl").textContent = `1 USD = ${nf0.format(P.tauxUSD)} CDF`;
   document.getElementById("cur-cdf").setAttribute("aria-pressed", S.cur === "CDF");
   document.getElementById("cur-usd").setAttribute("aria-pressed", S.cur === "USD");
+  if (perm(S.view) === "none") { const first = NAV.find(n => perm(n[0]) !== "none"); S.view = first ? first[0] : "aide"; history.replaceState(null, "", "#" + S.view); renderNav(); }
   const v = V[S.view] || V.dashboard;
-  document.getElementById("view").innerHTML = v();
+  const ro = perm(S.view) === "view";
+  document.getElementById("view").innerHTML = ((S.user || 0) !== 0 ? `<div class="ro-banner" style="background:var(--copper-soft);color:var(--copper)">${IC.users}<span>Aperçu en tant que <b>${esc(curUser().nom)}</b> (${esc(PROFILS.find(x => x.id === curUser().profil).nom)}).</span><button class="btn sm" style="margin-left:auto" data-act="back-admin">Revenir à mon compte</button></div>` : "") + (ro ? `<div class="ro-banner">${IC.shield}<span>Lecture seule : votre profil <b>${esc(PROFILS.find(x => x.id === curUser().profil).nom)}</b> peut consulter ce module sans le modifier.</span></div>` : "") + v();
+  document.getElementById("view").classList.toggle("readonly", ro);
   if (v.after) v.after();
   if (S.view === "simulateur") { renderSim(); bindSim(); }
   if (S.view === "employes") bindEmpFilters();
   if (S.view === "mutuelles") bindMut();
+  if (S.view === "profils") bindProfils();
   if (S.view === "decompte") bindDecompte();
   if (S.view === "presences") { const f = document.getElementById("pt-form"); f.addEventListener("submit", ev => { ev.preventDefault(); const id = document.getElementById("pt-emp").value, type = document.getElementById("pt-type").value, h = document.getElementById("pt-h").value || "08:00";
     POINTAGES.unshift({e:id, type, h}); if (type === "Arrivée") ATT[id][DAYS.length - 1] = h > "08:15" ? "R" : "P"; render(); toast(`${type} de ${fullName(byId(id))} enregistrée à ${h}${type === "Arrivée" && h > "08:15" ? " (retard)" : ""}.`); }); }
@@ -1437,12 +1552,19 @@ document.addEventListener("click", ev => {
   const t = ev.target;
   if (t.closest("[data-close]") && (t.hasAttribute("data-close") || t.closest("button[data-close]"))) { if (t === t.closest("[data-close]") || t.closest("button[data-close]")) { closeLayer(); return; } }
   const g = t.closest("[data-go]"); if (g) { ev.preventDefault(); go(g.dataset.go); return; }
-  const cell = t.closest("[data-cell]"); if (cell) { const [id, j] = cell.dataset.cell.split("|"); const order = ["P","R","A","M","C"]; ATT[id][+j] = order[(order.indexOf(ATT[id][+j]) + 1) % order.length]; render(); const x = ATT[id][+j]; toast(`${fullName(byId(id))}, ${DAYS[+j]} novembre : ${ATT_LBL[x]}${x === "A" ? ` · retenue de ${money(byId(id).base / P.joursMois)}` : ""}.`); return; }
+  const cell = t.closest("[data-cell]"); if (cell && perm("presences") !== "edit") { toast("Votre profil ne permet pas de modifier la feuille de présence."); return; }
+  if (cell) { const [id, j] = cell.dataset.cell.split("|"); const order = ["P","R","A","M","C"]; ATT[id][+j] = order[(order.indexOf(ATT[id][+j]) + 1) % order.length]; render(); const x = ATT[id][+j]; toast(`${fullName(byId(id))}, ${DAYS[+j]} novembre : ${ATT_LBL[x]}${x === "A" ? ` · retenue de ${money(byId(id).base / P.joursMois)}` : ""}.`); return; }
   const em = t.closest("[data-emp]"); if (em) { openEmp(em.dataset.emp); return; }
   const sl = t.closest("[data-slip]"); if (sl) { S.slip = +sl.dataset.slip; go("bulletins"); return; }
   const a = t.closest("[data-act]"); if (!a) return;
   const act = a.dataset.act;
+  const SAFE = /^(tour|tour-next|tour-prev|tour-end|slip-prev|slip-next|emp-tab|goto-slip|notif|mode|welcome-close|sim-mode|csv-paie|csv-decl|toast|switch-user|back-admin|reset-demo)$/;
+  if (perm(S.view) === "view" && !SAFE.test(act) && !a.closest("#layer")) { toast(`Action réservée : votre profil ${PROFILS.find(x => x.id === curUser().profil).nom} est en lecture seule sur ce module.`); return; }
   if (act === "mode") { const d = document.documentElement.getAttribute("data-mode") === "dark"; setMode(d ? "light" : "dark"); return; }
+  if (act === "invite") { openInvite(); return; }
+  if (act === "user-toggle") { const x = USERS[+a.dataset.i]; x.actif = !x.actif; logA(`Compte de ${x.nom} ${x.actif ? "réactivé" : "suspendu"}`); render(); toast(`Compte de ${x.nom} ${x.actif ? "réactivé" : "suspendu"}.`); return; }
+  if (act === "switch-user") { S.user = +a.dataset.i; const x = curUser(); render(); toast(`Vous voyez la plateforme en tant que ${x.nom} (${PROFILS.find(p => p.id === x.profil).nom}). Revenez via Profils & accès ou le bandeau.`); return; }
+  if (act === "back-admin") { S.user = 0; go("profils"); toast("Retour au compte d'Esther Mwamba (DRH)."); return; }
   if (act === "new-leave") { openLeave(); return; }
   if (act === "add-offre") { openOffre(); return; }
   if (act === "add-cand") { openCand(); return; }
@@ -1457,7 +1579,7 @@ document.addEventListener("click", ev => {
   if (act === "send-slips") { S.envoyes = true; render(); toast(`${EMPS.length} bulletins envoyés par e-mail et SMS.`); return; }
   if (act === "csv-paie") { csvPaie(); return; }
   if (act === "csv-decl") { csvDecl(); return; }
-  if (act === "reset-demo") { try { localStorage.removeItem(STORE); localStorage.removeItem("mosala-welcome"); } catch (e) {} location.reload(); return; }
+  if (act === "reset-demo") { try { localStorage.removeItem(STORE); localStorage.removeItem("mosala-welcome"); localStorage.removeItem("mosala-tour-done"); } catch (e) {} location.reload(); return; }
   if (act === "notif") { toast("3 congés à valider · 3 fins de contrat · déclarations dues le 15/12"); return; }
   if (act === "tour") { startTour(+(a.dataset.step || 0)); return; }
   if (act === "tour-next") { if (tourI >= TOUR.length - 1) { endTour(); toast("Visite terminée. Retrouvez-la à tout moment dans Aide & FAQ."); } else { tourI++; showStep(); } return; }
@@ -1498,6 +1620,7 @@ function setMode(m) { applyMode(m); try { localStorage.setItem("mosala-mode", m)
 load();
 S.view = V[location.hash.slice(1)] ? location.hash.slice(1) : "dashboard";
 render();
+if (!tourDone()) setTimeout(() => { if (tourI < 0 && !document.getElementById("layer").innerHTML) startTour(0); }, 900);
 </script>
 
 </body>
