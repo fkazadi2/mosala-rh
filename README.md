@@ -12,6 +12,7 @@ Démonstration d'un logiciel de gestion des ressources humaines et de la paie po
 - Décompte final de tout compte et certificat de travail
 - Pointage et feuille de présence modifiable (absences retenues en paie)
 - Paramètres légaux modifiables, visite guidée interactive, aide et FAQ
+- Profils & accès : 5 profils (Administrateur, DRH, Gestionnaire de paie, Manager, Salarié), droits par module (modifier, lecture, aucun accès), gestion des utilisateurs, « Voir en tant que », journal des accès et Mon profil
 - Données sauvegardées dans le navigateur (bouton « Réinitialiser la démo » dans Paramètres)
 
 ## Règles de calcul
