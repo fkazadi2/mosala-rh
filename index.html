@@ -1037,7 +1037,7 @@ const FAQ = [
   ["Mes modifications sont-elles conservées ?", "Oui, dans ce navigateur : employés, congés, présences, paramètres, mutuelles et sorties sont sauvegardés automatiquement. Le bouton « Réinitialiser la démo » dans Paramètres légaux restaure les données d'origine."]
  ]],
  ["Utiliser la plateforme", [
-  ["Comment relancer la visite guidée ?", "Cliquez sur « Visite guidée » en haut de l'écran, ou sur « Démarrer la visite » ci-dessus. Vous pouvez la quitter à tout moment avec Échap et naviguer avec les flèches du clavier."],
+  ["Comment relancer la visite guidée ?", "La visite démarre automatiquement à la première ouverture. Pour la relancer, cliquez sur « Visite guidée » en haut de l'écran ou sur « Démarrer la visite » ci-dessus. Vous pouvez la quitter à tout moment avec Échap et naviguer avec les flèches du clavier."],
   ["Puis-je modifier les taux légaux ?", "Oui. Dans « Paramètres légaux », modifiez le SMIG, les taux CNSS, ONEM, le logement ou le taux de change, puis cliquez sur « Appliquer ». La paie, les bulletins, le simulateur et les rapports sont recalculés instantanément."],
   ["Les données affichées sont-elles réelles ?", "Non. Cette démonstration utilise une entreprise et des salariés entièrement fictifs. En production, Mosala RH fonctionne avec vos propres données, des accès par rôle (DRH, paie, manager, salarié) et des sauvegardes quotidiennes."]
  ]]
@@ -1094,7 +1094,8 @@ const TOUR = [
 ];
 let tourI = -1;
 function startTour(i = 0) { closeLayer(); tourI = i; showStep(); }
-function endTour() { tourI = -1; document.getElementById("tour").innerHTML = ""; }
+function endTour() { tourI = -1; document.getElementById("tour").innerHTML = ""; try { localStorage.setItem("mosala-tour-done", "1"); localStorage.setItem("mosala-welcome", "0"); } catch (e) {} document.getElementById("welcome")?.remove(); }
+function tourDone() { try { return localStorage.getItem("mosala-tour-done") === "1"; } catch (e) { return false; } }
 function showStep() {
   const s = TOUR[tourI];
   if (S.view !== s.v) go(s.v);
@@ -1126,7 +1127,7 @@ function placeStep() {
 }
 addEventListener("resize", () => placeStep());
 addEventListener("scroll", () => { if (tourI >= 0) placeStep(); }, {passive:true});
-function welcomeOpen() { try { return localStorage.getItem("mosala-welcome") !== "0"; } catch (e) { return true; } }
+function welcomeOpen() { try { return localStorage.getItem("mosala-welcome") !== "0" && localStorage.getItem("mosala-tour-done") !== "1"; } catch (e) { return true; } }
 
 
 /* =========================================================
@@ -1457,7 +1458,7 @@ document.addEventListener("click", ev => {
   if (act === "send-slips") { S.envoyes = true; render(); toast(`${EMPS.length} bulletins envoyés par e-mail et SMS.`); return; }
   if (act === "csv-paie") { csvPaie(); return; }
   if (act === "csv-decl") { csvDecl(); return; }
-  if (act === "reset-demo") { try { localStorage.removeItem(STORE); localStorage.removeItem("mosala-welcome"); } catch (e) {} location.reload(); return; }
+  if (act === "reset-demo") { try { localStorage.removeItem(STORE); localStorage.removeItem("mosala-welcome"); localStorage.removeItem("mosala-tour-done"); } catch (e) {} location.reload(); return; }
   if (act === "notif") { toast("3 congés à valider · 3 fins de contrat · déclarations dues le 15/12"); return; }
   if (act === "tour") { startTour(+(a.dataset.step || 0)); return; }
   if (act === "tour-next") { if (tourI >= TOUR.length - 1) { endTour(); toast("Visite terminée. Retrouvez-la à tout moment dans Aide & FAQ."); } else { tourI++; showStep(); } return; }
@@ -1498,6 +1499,7 @@ function setMode(m) { applyMode(m); try { localStorage.setItem("mosala-mode", m)
 load();
 S.view = V[location.hash.slice(1)] ? location.hash.slice(1) : "dashboard";
 render();
+if (!tourDone()) setTimeout(() => { if (tourI < 0 && !document.getElementById("layer").innerHTML) startTour(0); }, 900);
 </script>
 
 </body>
