@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Mosala RH — logiciel de gestion RH et de paie conforme au droit congolais (SMIG 2026, CNSS, IPR, INPP, ONEM). Démonstration avec données fictives.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b4612a'/%3E%3Cpath d='M12 4 20 12 12 20 4 12z' fill='none' stroke='white' stroke-width='1.6'/%3E%3Cpath d='M12 8.5 15.5 12 12 15.5 8.5 12z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1d42'/%3E%3Cpath d='M17 48V24l15 15 15-15v24' fill='none' stroke='white' stroke-width='8' stroke-miterlimit='10'/%3E%3Cpath d='M32 10l7 7-7 7-7-7z' fill='%23e08a4c'/%3E%3C/svg%3E">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Mosala RH</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -40,8 +40,11 @@ a{color:var(--brand-2)}
 .app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
 .side{background:var(--kuba),linear-gradient(180deg,var(--side-bg),color-mix(in srgb,var(--side-bg) 85%,#1b3a85));color:var(--side-ink);padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .logo{display:flex;align-items:center;gap:10px;padding:0 8px}
-.logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,#e9a06a,#9c4f1d);display:grid;place-items:center;box-shadow:0 6px 18px rgba(201,110,52,.35),inset 0 1px 0 rgba(255,255,255,.35)}
-.logo-mark svg{width:24px;height:24px}
+.logo-mark{width:40px;height:40px;flex:none;display:grid;place-items:center}
+.logo-mark svg{width:40px;height:40px;filter:drop-shadow(0 4px 10px rgba(224,138,76,.25))}
+.logo b span{color:#f1b585;font-weight:400}
+.mk-foot{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:12px;font-size:10px;color:#5d6883}
+.mk-foot svg{width:14px;height:14px}
 .logo b{display:block;color:var(--side-hi);font-family:var(--f-display);font-size:17px;letter-spacing:-.01em}
 .logo small{font-size:11px;color:var(--side-ink);opacity:.8}
 .nav{display:flex;flex-direction:column;gap:2px}
@@ -364,7 +367,7 @@ details.faq div b{color:var(--ink)}
 
 <div class="app">
   <aside class="side">
-    <div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M12 7.5 16.5 12 12 16.5 7.5 12z" fill="#fff" fill-opacity=".9"/></svg></div><div><b>Mosala RH</b><small>Gestion RH &amp; Paie · RDC</small></div></div>
+    <div class="logo"><div class="logo-mark"><svg viewBox="0 0 64 64" role="img" aria-label="Mosala RH"><defs><linearGradient id="mk-cu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1b585"/><stop offset="1" stop-color="#c06a2f"/></linearGradient></defs><path d="M12 52V18l20 20 20-20v34" fill="none" stroke="#fff" stroke-width="8.5" stroke-miterlimit="10"/><path d="M32 4.5l7.5 7.5-7.5 7.5-7.5-7.5z" fill="url(#mk-cu)"/></svg></div><div><b>Mosala<span> RH</span></b><small>Gestion RH &amp; Paie · RDC</small></div></div>
     <nav class="nav" id="nav" aria-label="Modules"></nav>
     <button class="side-foot" id="side-foot" data-go="profils" aria-label="Mon profil"></button>
   </aside>
@@ -888,6 +891,7 @@ function slipHTML(e) {
       <div class="box"><b>Congés</b>Droit annuel : ${12 + Math.floor(seniority(e.hire)/5)} jours<br>Pris : ${e.pris} jours<br>Solde : ${soldeConges(e)} jours<br><span style="font-size:10px">Taux de change : 1 USD = ${nf0.format(P.tauxUSD)} CDF</span></div>
       <div class="box" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>Signature employeur</b><div class="sign">Direction des RH</div></div><div class="stamp">LUALABA L&amp;M SA<br>DRH<br>KINSHASA</div></div>
     </div>
+    <div class="mk-foot"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 52V18l20 20 20-20v34" fill="none" stroke="#0d1d42" stroke-width="8.5" stroke-miterlimit="10"/><path d="M32 4.5l7.5 7.5-7.5 7.5-7.5-7.5z" fill="#b4612a"/></svg>Édité avec Mosala RH</div>
   </div>`;
 }
 V.bulletins = () => {
@@ -1266,7 +1270,7 @@ function renderDecompte() {
     <div class="slip-foot" style="grid-template-columns:1.4fr 1fr">
       <div class="box"><b>Certificat de travail</b>Nous soussignés, Lualaba Logistics &amp; Mining SA, certifions que ${mme} ${esc(fullName(e))} a été employé${e.sexe==="F"?"e":""} dans notre société du ${fdate(e.hire)} au ${fdate(o.date)} en qualité de ${esc(e.poste)}. ${il[0].toUpperCase()+il.slice(1)} nous quitte libre de tout engagement.</div>
       <div class="box"><b>Reçu pour solde de tout compte</b>Signature du salarié, précédée de la mention « Lu et approuvé » :<div class="sign">Signature</div></div>
-    </div></div>`;
+    </div><div class="mk-foot"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 52V18l20 20 20-20v34" fill="none" stroke="#0d1d42" stroke-width="8.5" stroke-miterlimit="10"/><path d="M32 4.5l7.5 7.5-7.5 7.5-7.5-7.5z" fill="#b4612a"/></svg>Édité avec Mosala RH</div></div>`;
 }
 function bindDecompte() {
   const upd = () => { S.dc = {id:document.getElementById("dc-emp").value, motif:document.getElementById("dc-motif").value, date:document.getElementById("dc-date").value || "2026-12-31", preavis:document.getElementById("dc-pre").value, conv:Math.max(0, +document.getElementById("dc-conv").value || 0)}; renderDecompte(); save(); };
