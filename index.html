@@ -794,7 +794,7 @@ V.dashboard = () => {
   const maxD = deptAgg[0].m;
   return `
   <div class="page-head"><div><div class="eyebrow">Samedi 28 novembre 2026</div><h1>Bonjour ${esc(curUser().nom.split(" ")[0])}</h1><p>Vue d'ensemble au 28 novembre 2026. La paie de novembre est calculée et prête à être validée.</p></div>
-  <div class="actions"><button class="btn" data-go="rapports">${IC.chart}Déclarations du mois</button><button class="btn primary" data-go="paie">${IC.pay}Ouvrir la paie</button></div></div>
+  <div class="actions"><button class="btn" data-go="rapports">${IC.chart}Déclarations du mois</button><button class="btn" data-go="paie">${IC.pay}Ouvrir la paie</button>${perm("employes") === "edit" ? `<button class="btn primary" data-act="add-emp" data-tour="open-file">${IC.plus}Ouverture de dossier</button>` : ""}</div></div>
 
   ${welcomeOpen() ? `<div class="welcome" id="welcome"><div class="welcome-ic">${IC.play}</div><div><b>Nouveau sur Mosala RH ?</b><span>Suivez la visite guidée : 2 minutes pour découvrir la paie, les congés, les bulletins et les déclarations.</span></div><div class="welcome-act"><button class="btn copper" data-act="tour">Démarrer la visite</button><button class="btn" data-act="welcome-close">Plus tard</button></div></div>` : ""}
   <section class="grid kpis" data-tour="kpis">
