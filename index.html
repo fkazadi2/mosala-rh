@@ -67,7 +67,7 @@ a{color:var(--brand-2)}
 .nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;opacity:.55;padding:14px 10px 6px}
 .nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--side-ink);white-space:nowrap}
 .nav button:hover{background:rgba(255,255,255,.06);color:var(--side-hi)}
-.nav button{position:relative}
+.nav button{position:relative;transition:background-color .18s ease,color .18s ease}
 .nav button[aria-current="page"]{background:linear-gradient(90deg,rgba(229,146,90,.16),rgba(255,255,255,.05));color:var(--side-hi)}
 .nav button[aria-current="page"]::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e5925a}
 @media (max-width:900px){.nav button[aria-current="page"]::before{left:10px;right:10px;top:auto;bottom:0;width:auto;height:2px}}
@@ -99,7 +99,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .page-head h1{font-size:26px;font-weight:700}
 .page-head p{margin:4px 0 0;color:var(--muted);max-width:70ch}
 .page-head .actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .12s ease}
+.btn:active:not(:disabled){transform:scale(.98)}
 .btn:hover{border-color:var(--brand-2)}
 .btn.primary{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
 .btn.primary:hover{filter:brightness(1.08)}
@@ -196,7 +197,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;backgr
 .dl div span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .dl div b{font-weight:600}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;background:none;padding:9px 12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button{border:0;background:none;padding:9px 12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .16s ease,border-color .16s ease}
 .tabs button[aria-selected="true"]{color:var(--brand-2);border-color:var(--brand-2)}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -277,7 +278,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;backgr
 .prof-card span{color:var(--muted);font-size:12.5px}
 @media (max-width:1180px){.prof-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.prof-cards{grid-template-columns:minmax(0,1fr)}}
-button.cell{border:0;cursor:pointer;padding:0;font:inherit;font-size:10px;font-weight:700}
+button.cell{border:0;cursor:pointer;padding:0;font:inherit;font-size:10px;font-weight:700;transition:transform .12s ease,filter .12s ease}
+button.cell:hover{transform:scale(1.12);filter:brightness(1.04)}
 button.cell:hover{outline:2px solid var(--brand-2);outline-offset:1px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;gap:6px;align-items:center}
@@ -368,9 +370,16 @@ details.faq div b{color:var(--ink)}
   .bar-h .row{grid-template-columns:minmax(0,1.3fr) minmax(40px,1fr) auto}
 }
 @media (max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}.form,.dl{grid-template-columns:minmax(0,1fr)}.page-head h1{font-size:22px}}
-#view>*{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+#view.enter>*{animation:rise .42s cubic-bezier(.2,.7,.2,1) both}
+#view.enter>*:nth-child(2){animation-delay:.04s}#view.enter>*:nth-child(3){animation-delay:.08s}#view.enter>*:nth-child(4){animation-delay:.12s}#view.enter>*:nth-child(n+5){animation-delay:.16s}
+#view.fx-num .num,#view.fx-num .kpi b,#view.fx-num td{animation:fade .28s ease-out}
+.flash{animation:flash .7s ease-out}
+@keyframes flash{from{box-shadow:0 0 0 4px rgba(229,146,90,.45)}to{box-shadow:0 0 0 0 rgba(229,146,90,0)}}
+.toast.out{animation:fadeout .22s ease-in forwards}
+html.theming,html.theming *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease!important}
+@media (prefers-reduced-motion:reduce){#view.enter>*,#view.fx-num *,.flash,.toast,.toast.out{animation:none!important}html.theming *{transition:none!important}}
 #view>*:nth-child(2){animation-delay:.04s}#view>*:nth-child(3){animation-delay:.08s}#view>*:nth-child(4){animation-delay:.12s}#view>*:nth-child(5){animation-delay:.16s}
-@keyframes rise{from{opacity:.55;transform:translateY(8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .page-head h1{position:relative}
 .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--copper);margin-bottom:6px;display:flex;gap:8px;align-items:center}
 .eyebrow::before{content:"";width:18px;height:2px;background:var(--copper);border-radius:2px}
@@ -386,6 +395,70 @@ details.faq div b{color:var(--ink)}
 @media (max-width:1180px){.rate{display:none}}
 @media (max-width:560px){.gsearch kbd{display:none}.gsearch{max-width:none;order:5;flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.ed-live{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:4px 10px;background:var(--brand-soft);border-radius:12px;padding:10px 14px}
+.ed-live span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.ed-live b{font-family:var(--f-display);font-size:18px;color:var(--brand)}
+.ed-live em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);justify-self:end}.ed-live em.up{color:var(--good)}.ed-live em.down{color:var(--bad)}
+.ed-live small{grid-column:1/-1;font-size:11.5px;color:var(--muted)}.ed-live .num.tick{animation:tick .35s ease}
+#slip-sel{max-width:100%;min-width:0;text-overflow:ellipsis}.page-head .actions{min-width:0;max-width:100%}
+/* saisie guidée */
+[hidden]{display:none!important}
+.wiz-steps{min-height:330px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.input,.select{transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.input:hover,.select:hover{border-color:#c9d1e0}
+.input:focus,.select:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(36,87,197,.14)}
+.field .msg{font-size:11.5px;color:var(--muted);min-height:15px;transition:color .16s ease}
+.field.is-bad .input,.field.is-bad .select{border-color:var(--bad);box-shadow:0 0 0 3px rgba(192,55,55,.1)}
+.field.is-bad .msg{color:var(--bad)}
+.field.is-ok .input{border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.field.shake{animation:shake .32s ease}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+.wiz{width:min(900px,100%);gap:18px}
+.wiz-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.eyebrow-s{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
+.stepper{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.stepper li{flex:1;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color .25s ease,color .25s ease}
+.stepper li i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--muted);font-size:11px;transition:background-color .25s ease,color .25s ease;flex:none}
+.stepper li.on{background:var(--brand-soft);color:var(--brand)}
+.stepper li.on i{background:var(--brand-2);color:#fff}
+.stepper li.done{color:var(--ink)}
+.stepper li.done i{background:var(--good);color:#fff;font-size:0}
+.stepper li.done i:after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.wiz-body{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.wstep{border:0;margin:0;padding:0;min-width:0}
+.wstep.in-r{animation:inR .28s cubic-bezier(.22,.8,.24,1)}
+.wstep.in-l{animation:inL .28s cubic-bezier(.22,.8,.24,1)}
+@keyframes inR{from{opacity:0;transform:translateX(14px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-14px)}}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg label{flex:1;position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;text-align:center;padding:6px 8px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted);transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
+.seg input:checked+span{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(16,26,48,.12)}
+.seg input:focus-visible+span{outline:2px solid var(--brand-2)}
+.stepnum{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.stepnum .input{border:0;border-radius:0;text-align:center;flex:1;width:0;box-shadow:none!important;-moz-appearance:textfield}
+.stepnum .input::-webkit-inner-spin-button{display:none}
+.stepnum button{border:0;background:var(--surface-2);width:38px;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;transition:background-color .15s ease}
+.stepnum button:hover{background:var(--brand-soft)}
+.money-in{position:relative}.money-in .input{width:100%;padding-right:48px;box-sizing:border-box}
+.money-in span{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:700;color:var(--muted)}
+.wiz-prev{background:linear-gradient(160deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0}
+.pv-who{display:flex;gap:10px;align-items:center}.pv-who b{display:block;font-size:14px}.pv-who span{font-size:11.5px;color:var(--muted)}
+.pv-av{width:42px;height:42px;font-size:14px;flex:none}
+.pv-pills{display:flex;flex-wrap:wrap;gap:5px}
+.pv-net{background:var(--brand);color:#fff;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.pv-net span{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.08em}.pv-net b{font-family:var(--f-display);font-size:22px}.pv-net small{font-size:11.5px;opacity:.8}
+.pv-netv.tick{animation:tick .35s ease}
+@keyframes tick{from{opacity:.35;transform:translateY(3px)}}
+.pv-rows{display:flex;flex-direction:column;gap:6px;font-size:12px}.pv-rows div{display:flex;justify-content:space-between;gap:8px}.pv-rows span{color:var(--muted)}.pv-rows hr{border:0;border-top:1px dashed var(--line);margin:2px 0;width:100%}
+.wiz-foot{display:flex;align-items:center;gap:10px}.wiz-foot .wiz-hint{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.busy{opacity:.9;cursor:progress}
+@media (max-width:760px){.wiz-body{grid-template-columns:1fr}.wiz-prev{position:static;order:-1}.pv-rows{display:none}.stepper li span{display:none}.stepper li{justify-content:center}.wiz-foot .wiz-hint{display:none}.wiz-foot{justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){.wstep.in-r,.wstep.in-l,.field.shake,.pv-netv.tick{animation:none}}
 </style>
 </head>
 <body>
@@ -474,8 +547,8 @@ const ROLES = [
  ["Contrôleuse de gestion","FIN","Kinshasa","C2",1.05],["Soudeur","OPS","Lubumbashi","Q1",1],["Commerciale terrain","COM","Lubumbashi","M1",1],["Responsable HSE","OPS","Kolwezi","C3",1.1],
  ["Assistante logistique","LOG","Matadi","SQ3",1],["Responsable des Systèmes d'Information","IT","Kinshasa","HC",13800000]
 ];
-const CONTRATS = {12:["CDD","2027-05-31"],16:["CDD","2027-08-31"],23:["CDD","2027-03-31"],27:["CDD","2027-06-30"],31:["CDD","2027-02-28"],32:["CDD","2026-12-31"],34:["CDD","2027-01-15"],36:["CDD","2027-04-30"],44:["CDD","2027-09-30"],37:["Essai","2027-01-05"],38:["Essai","2027-02-01"]};
-const HIRE_FIXED = {37:"2026-07-06",38:"2026-08-03",32:"2025-12-01",34:"2025-07-16"};
+const CONTRATS = {12:["CDD","2027-05-31"],16:["CDD","2027-01-15"],23:["CDD","2027-03-31"],27:["CDD","2027-06-30"],31:["CDD","2027-02-28"],32:["CDD","2026-12-31"],34:["CDD","2027-01-15"],36:["CDD","2027-04-30"],44:["CDD","2027-09-30"],37:["Essai","2027-01-05"],38:["Essai","2027-02-01"]};
+const HIRE_FIXED = {12:"2026-09-14",37:"2026-07-06",38:"2026-08-03",32:"2025-12-01",34:"2025-07-16"};
 const BANKS = ["Rawbank","Equity BCDC","TMB","Ecobank RDC","Access Bank RDC","M-Pesa","Orange Money","Airtel Money"];
 
 const EMPS = PEOPLE.map((p, i) => {
@@ -502,20 +575,21 @@ const EMPS = PEOPLE.map((p, i) => {
   };
 });
 EMPS.forEach((e, i) => { e.mut = ["HC","C3","C4"].includes(e.cat) ? "PREM" : ["C1","C2","M3","M4","HQ"].includes(e.cat) ? "CONF" : (i % 7 === 3 ? null : "ESS"); });
+/* Démo resserrée : 7 dossiers représentatifs (direction, expatrié, RH, paie, technicien CDD, chauffeur CDD, infirmière) */
+const KEEP = [0, 2, 3, 7, 12, 16, 30];
+for (let i = EMPS.length - 1; i >= 0; i--) if (!KEEP.includes(i)) EMPS.splice(i, 1);
+EMPS.forEach((e, i) => { e.id = "LLM-" + String(1001 + i); });
 const fullName = e => `${e.prenom} ${e.nom}`;
 const initials = e => (e.prenom[0] + e.nom[0]).toUpperCase();
 const byName = n => EMPS.find(e => e.prenom === n) || SORTIES.find(e => e.prenom === n);
 const byId = id => EMPS.find(e => e.id === id);
 
 const LEAVES = [
-  {e:"Ruth", type:"Congé annuel", du:"2026-12-07", au:"2026-12-18", j:10, statut:"En attente", motif:"Congé annuel 2026"},
   {e:"Junior", type:"Congé de circonstance", du:"2026-12-03", au:"2026-12-05", j:3, statut:"En attente", motif:"Mariage civil"},
-  {e:"Mireille", type:"Congé annuel", du:"2026-12-22", au:"2027-01-09", j:15, statut:"En attente", motif:"Fêtes de fin d'année à Mbandaka"},
+  {e:"Fiston", type:"Congé annuel", du:"2026-12-22", au:"2027-01-09", j:15, statut:"En attente", motif:"Fêtes de fin d'année à Matadi"},
   {e:"Rebecca", type:"Congé de maternité", du:"2026-11-02", au:"2027-02-07", j:84, statut:"Approuvé", motif:"14 semaines de congé de maternité"},
-  {e:"Glody", type:"Maladie", du:"2026-11-23", au:"2026-11-25", j:3, statut:"Approuvé", motif:"Certificat médical — Clinique Ngaliema"},
-  {e:"Cédric", type:"Congé annuel", du:"2026-11-16", au:"2026-11-20", j:5, statut:"Approuvé", motif:"Congé annuel"},
-  {e:"Hervé", type:"Congé de circonstance", du:"2026-11-26", au:"2026-11-27", j:2, statut:"Approuvé", motif:"Décès d'un parent"},
-  {e:"Gloire", type:"Congé annuel", du:"2026-12-14", au:"2026-12-23", j:8, statut:"Refusé", motif:"Période d'inventaire annuel"}
+  {e:"Nadège", type:"Congé annuel", du:"2026-11-16", au:"2026-11-20", j:5, statut:"Approuvé", motif:"Congé annuel"},
+  {e:"Luc", type:"Maladie", du:"2026-11-23", au:"2026-11-25", j:3, statut:"Approuvé", motif:"Certificat médical, Clinique Ngaliema"}
 ];
 
 /* Présences : jours ouvrés du 2 au 27 novembre 2026 */
@@ -536,18 +610,17 @@ const MUT = { partPat: 0.70, plans: [
   {id:"PREM", nom:"Premium", prime:140000, supp:40000, taux:1, couv:"Prise en charge intégrale, chambre privée, évacuation sanitaire"}
 ]};
 const CLAIMS = [
-  {e:"Divine", date:"2026-11-24", prest:"Polyclinique de Gombe", nature:"Consultation et analyses", montant:85000, statut:"En attente"},
+  {e:"Junior", date:"2026-11-24", prest:"Centre médical de Kolwezi", nature:"Consultation et analyses", montant:85000, statut:"En attente"},
   {e:"Fiston", date:"2026-11-21", prest:"Centre médical de Matadi", nature:"Soins dentaires", montant:120000, statut:"En attente"},
   {e:"Rebecca", date:"2026-11-02", prest:"Maternité de Goma", nature:"Accouchement", montant:950000, statut:"Remboursé"},
-  {e:"Cédric", date:"2026-11-12", prest:"Pharmacie du Port", nature:"Médicaments", montant:46500, statut:"Remboursé"},
-  {e:"Arsène", date:"2026-11-26", prest:"Centre hospitalier de Lubumbashi", nature:"Radiographie", montant:210000, statut:"En attente"}
+  {e:"Nadège", date:"2026-11-12", prest:"Pharmacie de la Gombe", nature:"Médicaments", montant:46500, statut:"Remboursé"}
 ];
 const OFFRES = [
   {t:"Ingénieur géologue", site:"Kolwezi", n:1},{t:"Comptable junior", site:"Kinshasa", n:1},{t:"Technicien HSE", site:"Lubumbashi", n:1},{t:"Chauffeur poids lourd", site:"Matadi", n:2}
 ];
 const POINTAGES = [
-  {e:"LLM-1005", type:"Arrivée", h:"07:42"},{e:"LLM-1012", type:"Arrivée", h:"07:55"},{e:"LLM-1017", type:"Arrivée", h:"08:21"},{e:"LLM-1021", type:"Arrivée", h:"06:58"},
-  {e:"LLM-1024", type:"Arrivée", h:"07:49"},{e:"LLM-1009", type:"Départ", h:"17:12"},{e:"LLM-1013", type:"Départ", h:"16:45"}
+  {e:"LLM-1002", type:"Arrivée", h:"06:58"},{e:"LLM-1005", type:"Arrivée", h:"07:42"},{e:"LLM-1006", type:"Arrivée", h:"07:55"},
+  {e:"LLM-1004", type:"Arrivée", h:"08:21"},{e:"LLM-1001", type:"Départ", h:"17:12"}
 ];
 const SORTIES = [];
 const RECRU = [
@@ -692,8 +765,11 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 function chart(id, cfg) {
   const el = document.getElementById(id); if (!el || !window.Chart) return;
   Chart.defaults.font.family = "Inter, system-ui, sans-serif"; Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line");
+  cfg.options = cfg.options || {};
+  cfg.options.animation = CHART_ANIM && !matchMedia("(prefers-reduced-motion: reduce)").matches ? {duration: 700, easing: "easeOutQuart"} : false;
   CHARTS.push(new Chart(el, cfg));
 }
+let CHART_ANIM = true;
 const tipMoney = { callbacks: { label: c => " " + (c.dataset.label ? c.dataset.label + " : " : "") + money(c.raw) } };
 
 /* =========================================================
@@ -714,7 +790,7 @@ V.dashboard = () => {
   const pend = LEAVES.filter(l => l.statut === "En attente");
   const cdd = EMPS.filter(e => e.fin && daysTo(e.fin) <= 60);
   const smigOk = EMPS.filter(e => calc(e).smigOk).length;
-  const deptAgg = Object.keys(D).map(k => ({k, n: EMPS.filter(e => e.dept === k).length, m: EMPS.filter(e => e.dept === k).reduce((s, e) => s + calc(e).brutTotal, 0)})).sort((a,b) => b.m - a.m);
+  const deptAgg = Object.keys(D).map(k => ({k, n: EMPS.filter(e => e.dept === k).length, m: EMPS.filter(e => e.dept === k).reduce((s, e) => s + calc(e).brutTotal, 0)})).filter(d => d.n).sort((a,b) => b.m - a.m);
   const maxD = deptAgg[0].m;
   return `
   <div class="page-head"><div><div class="eyebrow">Samedi 28 novembre 2026</div><h1>Bonjour ${esc(curUser().nom.split(" ")[0])}</h1><p>Vue d'ensemble au 28 novembre 2026. La paie de novembre est calculée et prête à être validée.</p></div>
@@ -722,18 +798,18 @@ V.dashboard = () => {
 
   ${welcomeOpen() ? `<div class="welcome" id="welcome"><div class="welcome-ic">${IC.play}</div><div><b>Nouveau sur Mosala RH ?</b><span>Suivez la visite guidée : 2 minutes pour découvrir la paie, les congés, les bulletins et les déclarations.</span></div><div class="welcome-act"><button class="btn copper" data-act="tour">Démarrer la visite</button><button class="btn" data-act="welcome-close">Plus tard</button></div></div>` : ""}
   <section class="grid kpis" data-tour="kpis">
-    <div class="card kpi feature">${spark([84,95.7,95.8,96.2,96.5,96.8,97.2,97.5,97.9,98.1,97.9,100],"#f0a36c")}<div class="lbl">${IC.wallet}Coût employeur</div><div class="val num">${compact(t.cout)}</div><div class="foot"><span class="up">+2,1 %</span> vs octobre · ${alt(t.cout)}</div></div>
-    <div class="card kpi">${spark([40,40,41,41,42,42,43,43,43,44,45,46],css("--brand-2"))}<div class="lbl">${IC.users}Effectif actif</div><div class="val num">${n}<small>salariés</small></div><div class="foot"><span class="up">${(()=>{const d=EMPS.filter(e=>e.hire>="2026-09-01").length-SORTIES.length;return (d>=0?"+":"")+d;})()}</span> ce trimestre · ${EMPS.filter(e=>e.sexe==="F").length} femmes, ${EMPS.filter(e=>e.sexe==="M").length} hommes</div></div>
+    <div class="card kpi feature">${spark([84,95.7,95.8,96.2,96.5,96.8,97.2,97.5,97.9,98.1,97.9,100],"#f0a36c")}<div class="lbl">${IC.wallet}Coût employeur</div><div class="val num">${compact(t.cout)}</div><div class="foot"><span class="up">+${nf2.format((1/0.979-1)*100).replace(/0$/,"")} %</span> vs octobre · ${alt(t.cout)}</div></div>
+    <div class="card kpi">${spark(Array.from({length:12},(_,k)=>{const lim=new Date(2025,11+k+1,1).toISOString().slice(0,10);return EMPS.filter(e=>e.hire<lim).length+SORTIES.length;}).map((v,k,a)=>k===11?n:v),css("--brand-2"))}<div class="lbl">${IC.users}Effectif actif</div><div class="val num">${n}<small>salariés</small></div><div class="foot"><span class="up">${(()=>{const d=EMPS.filter(e=>e.hire>="2026-09-01").length-SORTIES.length;return (d>=0?"+":"")+d;})()}</span> ce trimestre · ${EMPS.filter(e=>e.sexe==="F").length} femmes, ${EMPS.filter(e=>e.sexe==="M").length} hommes</div></div>
     <div class="card kpi">${spark([86,96,96.1,96.5,96.6,97,97.4,97.6,98,98.3,98,100],css("--copper"))}<div class="lbl">${IC.pay}Net à payer</div><div class="val num">${compact(t.net)}</div><div class="foot">Virements banque &amp; mobile money le 30/11</div></div>
     <div class="card kpi">${spark([94.1,95.2,94.6,95.8,96.3,95.1,94.9,96.0,95.4,96.2,95.5,pres*100],css("--good"))}<div class="lbl">${IC.clock}Taux de présence</div><div class="val num">${nf2.format(pres*100)}<small>%</small></div><div class="foot">Du 2 au 27 novembre · hors congés</div></div>
   </section>
 
   <section class="grid g-2">
-    <div class="card"><div class="card-head"><h3>Masse salariale mensuelle</h3><span class="sub">Déc. 2025 → nov. 2026 · brut + indemnités</span><span class="right pill copper">SMIG porté à 21 500 CDF/j en janvier</span></div><div class="chart-box"><canvas id="ch-masse"></canvas></div></div>
-    <div class="card" data-tour="alerts"><div class="card-head"><h3>À traiter</h3><span class="sub">${pend.length + cdd.length + 1} actions</span></div>
+    <div class="card"><div class="card-head"><h3>Masse salariale mensuelle</h3><span class="sub">Déc. 2025 → nov. 2026 · brut + indemnités</span><span class="right pill copper">SMIG porté à ${nf0.format(P.smigJour)} CDF/j en janvier</span></div><div class="chart-box"><canvas id="ch-masse"></canvas></div></div>
+    <div class="card" data-tour="alerts"><div class="card-head"><h3>À traiter</h3><span class="sub">${[pend.length, cdd.length, 1, CLAIMS.filter(c=>c.statut==="En attente").length].filter(Boolean).length} actions</span></div>
       <div class="alerts">
-        <div class="alert"><div class="ic warn">${IC.cal}</div><div><b>${pend.length} demandes de congé en attente</b><span>${pend.map(l=>l.e).join(", ")} · <a href="#presences" data-go="presences">Examiner</a></span></div></div>
-        <div class="alert"><div class="ic bad">${IC.file}</div><div><b>${cdd.length} fins de contrat ou d'essai sous 60 jours</b><span>${cdd.map(e=>fullName(e)+" ("+fdate(e.fin)+")").join(" · ")}</span></div></div>
+        <div class="alert"><div class="ic warn">${IC.cal}</div><div><b>${pend.length} demande${pend.length>1?"s":""} de congé en attente</b><span>${pend.map(l=>l.e).join(", ")} · <a href="#presences" data-go="presences">Examiner</a></span></div></div>
+        ${cdd.length ? `<div class="alert"><div class="ic bad">${IC.file}</div><div><b>${cdd.length} fin${cdd.length>1?"s":""} de contrat ou d'essai sous 60 jours</b><span>${cdd.map(e=>fullName(e)+" ("+fdate(e.fin)+")").join(" · ")} · <a href="#contrats" data-go="contrats">Anticiper</a></span></div></div>` : ""}
         <div class="alert"><div class="ic info">${IC.build}</div><div><b>Déclarations CNSS, IPR, INPP, ONEM</b><span>Échéance le 15 décembre 2026 · ${compact(t.cnss+t.cnssPat+t.ipr+t.inpp+t.onem+t.iere)} à reverser</span></div></div>
         <div class="alert"><div class="ic copper">${IC.heart}</div><div><b>${CLAIMS.filter(c=>c.statut==="En attente").length} remboursements mutuelle à traiter</b><span>${compact(CLAIMS.filter(c=>c.statut==="En attente").reduce((s,c)=>s+c.montant,0))} de frais médicaux déclarés · <a href="#mutuelles" data-go="mutuelles">Traiter</a></span></div></div>
         <div class="alert"><div class="ic good">${IC.shield}</div><div><b>Conformité SMIG : ${smigOk}/${n} salariés</b><span>Tous les salaires de base ≥ ${cdf(smigMois())} (${nf0.format(P.smigJour)} CDF × ${P.joursMois} j)</span></div></div>
@@ -757,7 +833,7 @@ V.dashboard.after = () => {
     options:{maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:tipMoney}, scales:{y:{beginAtZero:false, min: Math.floor(data[0]*0.85/1e6)*1e6, ticks:{callback:v=>compact(v)}, grid:{color:css("--line")}}, x:{grid:{display:false}}}}});
   chart("ch-cout", {type:"doughnut", data:{labels:["Salaires bruts","Indemnités","CNSS patronale","Mutuelle (employeur)","INPP","IERE expatriés","ONEM"], datasets:[{data:[t.brutImp,t.indemn,t.cnssPat,t.mutPat,t.inpp,t.iere,t.onem], backgroundColor:[brand,css("--brand"),copper,"#c2557a",css("--warn"),css("--good"),css("--muted")], borderColor:css("--surface"), borderWidth:2}]},
     options:{maintainAspectRatio:false, cutout:"64%", plugins:{legend:{position:"right", labels:{boxWidth:10, font:{size:11}}}, tooltip:tipMoney}}});
-  const sites = ["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"];
+  const sites = ["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].filter(x => EMPS.some(e => e.site === x));
   chart("ch-site", {type:"bar", data:{labels:sites, datasets:[{label:"Salariés", data:sites.map(s=>EMPS.filter(e=>e.site===s).length), backgroundColor:brand, borderRadius:6, maxBarThickness:28}]},
     options:{indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{precision:0}, grid:{color:css("--line")}}, y:{grid:{display:false}}}}});
 };
@@ -765,7 +841,7 @@ V.dashboard.after = () => {
 V.employes = () => {
   const f = S.empFilter;
   const list = EMPS.filter(e => (!f.q || (fullName(e)+e.poste+e.id).toLowerCase().includes(f.q.toLowerCase())) && (!f.dept || e.dept === f.dept) && (!f.site || e.site === f.site) && (!f.ct || e.contrat === f.ct));
-  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Employés</h1><p>${EMPS.length} dossiers actifs répartis sur 5 sites. Cliquez sur un salarié pour ouvrir son dossier.</p></div>
+  return `<div class="page-head"><div><div class="eyebrow">Pilotage</div><h1>Employés</h1><p>${EMPS.length} dossiers actifs répartis sur ${new Set(EMPS.map(e=>e.site)).size} sites. Cliquez sur un salarié pour ouvrir son dossier.</p></div>
   <div class="actions"><button class="btn primary" data-act="add-emp" data-tour="add-emp">${IC.plus}Ajouter un employé</button></div></div>
   <div class="card">
     <div class="toolbar">
@@ -986,7 +1062,7 @@ V.rapports = () => {
     ["CNSS — part salariale (5 %)","CNSS",t.cnss],["CNSS — part patronale (13 %)","CNSS",t.cnssPat],["IPR retenu à la source","DGI",t.ipr],["IERE — expatriés (25 %)","DGI",t.iere],["INPP (" + pct(inppRate(EMPS.length)) + ")","INPP",t.inpp],["ONEM (0,2 %)","ONEM",t.onem]
   ];
   const tot = decl.reduce((s, d) => s + d[2], 0);
-  const depts = Object.keys(D).map(k => { const es = EMPS.filter(e => e.dept === k); const cs = es.map(calc); return {k, n:es.length, brut:cs.reduce((s,c)=>s+c.brutTotal,0), net:cs.reduce((s,c)=>s+c.net,0), cout:cs.reduce((s,c)=>s+c.cout,0), f:es.filter(e=>e.sexe==="F").length}; }).sort((a,b)=>b.cout-a.cout);
+  const depts = Object.keys(D).map(k => { const es = EMPS.filter(e => e.dept === k); const cs = es.map(calc); return {k, n:es.length, brut:cs.reduce((s,c)=>s+c.brutTotal,0), net:cs.reduce((s,c)=>s+c.net,0), cout:cs.reduce((s,c)=>s+c.cout,0), f:es.filter(e=>e.sexe==="F").length}; }).filter(d=>d.n).sort((a,b)=>b.cout-a.cout);
   return `<div class="page-head"><div><div class="eyebrow">Analyse</div><h1>Rapports &amp; déclarations</h1><p>États préparés automatiquement à partir de la paie de novembre 2026, prêts pour la télédéclaration.</p></div>
   <div class="actions"><button class="btn" data-act="csv-decl">${IC.dl}Exporter les déclarations (CSV)</button><button class="btn" data-act="csv-paie">${IC.dl}Journal de paie (CSV)</button></div></div>
   <section class="grid g-2">
@@ -1240,7 +1316,7 @@ function decompte(e, o) {
   return {sj, jp, anc, salProrata, conges, indConges, preavisJ, preavisPaye, logement, transport, alloc, conv, brutImp, cnss, ipr, iprConv, avance, net, cnssPat, inpp, onem, cout: brutImp + logement + transport + alloc + conv + cnssPat + inpp + onem};
 }
 V.decompte = () => {
-  if (!S.dc) S.dc = {id: EMPS[32] ? EMPS[32].id : EMPS[0].id, motif:"fin_cdd", date:"2026-12-31", preavis:"paye", conv:0};
+  if (!S.dc) S.dc = {id: (EMPS.find(e => e.contrat === "CDD") || EMPS[0]).id, motif:"fin_cdd", date:"2026-12-31", preavis:"paye", conv:0};
   if (!byId(S.dc.id)) S.dc.id = EMPS[0].id;
   return `<div class="page-head"><div><div class="eyebrow">Paie</div><h1>Décompte final</h1><p>Solde de tout compte à la sortie d'un salarié : salaire au prorata, indemnité compensatrice de congés, préavis, indemnités de rupture, retenues et certificat de travail.</p></div></div>
   <section class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">
@@ -1308,12 +1384,26 @@ function bindDecompte() {
    DIALOGUES : congé, offre, candidat · EXPORTS · SAUVEGARDE
    ========================================================= */
 function workdays(a, b) { let n = 0; for (let d = new Date(a + "T00:00"); d <= new Date(b + "T00:00"); d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) n++; return n; }
-function modal(title, fields, onSubmit) {
+function modal(title, fields, onSubmit, live) {
   layer(`<div class="scrim modal-wrap" data-close><form class="modal" id="m-form" novalidate><div style="display:flex;align-items:center"><h2 style="font-size:20px">${title}</h2><button type="button" class="x" data-close aria-label="Fermer">×</button></div>
     <div class="form">${fields}</div><span class="err" id="m-err" style="color:var(--bad);font-weight:600;font-size:12.5px"></span>
     <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" data-close>Annuler</button><button type="submit" class="btn primary">${IC.check}Enregistrer</button></div></form></div>`);
-  document.getElementById("m-form").addEventListener("submit", ev => { ev.preventDefault(); const v = id => document.getElementById(id).value.trim(); const err = onSubmit(v); if (err) document.getElementById("m-err").textContent = err; else closeLayer(); });
+  const F = document.getElementById("m-form"); softFields(F);
+  const v = id => document.getElementById(id).value.trim();
+  if (live) { const run = () => live(v, fieldMsg); F.addEventListener("input", run); F.addEventListener("change", run); run(); }
+  F.addEventListener("submit", ev => { ev.preventDefault(); const err = onSubmit(v);
+    if (!err) { closeLayer(); return; }
+    if (Array.isArray(err)) { fieldBad(err[0], err[1]); document.getElementById("m-err").textContent = ""; }
+    else document.getElementById("m-err").textContent = err; });
 }
+/* Saisie : message sous chaque champ, erreur en ligne, effacée dès la correction */
+function softFields(root) {
+  root.querySelectorAll(".field").forEach(fd => { if (!fd.querySelector(".msg")) { const m = document.createElement("span"); m.className = "msg"; m.setAttribute("aria-live", "polite"); fd.appendChild(m); } });
+  root.addEventListener("input", ev => { const fd = ev.target.closest(".field"); if (fd && fd.classList.contains("is-bad")) { fd.classList.remove("is-bad"); const m = fd.querySelector(".msg"); m.textContent = m.dataset.hint || ""; } });
+}
+function fieldMsg(id, txt) { const el = document.getElementById(id); const m = el && el.closest(".field")?.querySelector(".msg"); if (m && !el.closest(".field").classList.contains("is-bad")) { m.textContent = txt; m.dataset.hint = txt; } }
+function fieldBad(id, txt) { const el = document.getElementById(id); if (!el) return; const fd = el.closest(".field"); fd.classList.add("is-bad"); fd.querySelector(".msg").textContent = txt;
+  fd.classList.remove("shake"); void fd.offsetWidth; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) fd.classList.add("shake"); el.focus(); }
 function openLeave() {
   modal("Nouvelle demande de congé", `
     <div class="field full"><label for="lv-emp">Salarié</label><select class="select" id="lv-emp">${EMPS.map(e=>`<option value="${e.id}">${esc(fullName(e))}</option>`).join("")}</select></div>
@@ -1321,19 +1411,22 @@ function openLeave() {
     <div class="field"><label for="lv-du">Du</label><input class="input" id="lv-du" type="date" value="2026-12-14"></div>
     <div class="field"><label for="lv-au">Au</label><input class="input" id="lv-au" type="date" value="2026-12-18"></div>
     <div class="field full"><label for="lv-motif">Motif</label><input class="input" id="lv-motif" value="Congé annuel"></div>`, v => {
-    if (!v("lv-du") || !v("lv-au") || v("lv-au") < v("lv-du")) return "La date de fin doit suivre la date de début.";
+    if (!v("lv-du")) return ["lv-du", "Indiquez la date de début."];
+    if (!v("lv-au") || v("lv-au") < v("lv-du")) return ["lv-au", "La date de fin doit suivre la date de début."];
     const e = byId(v("lv-emp")); const j = workdays(v("lv-du"), v("lv-au"));
-    if (v("lv-type") === "Congé annuel" && j > soldeConges(e)) return `Solde insuffisant : ${soldeConges(e)} jours disponibles pour ${j} demandés.`;
+    if (v("lv-type") === "Congé annuel" && j > soldeConges(e)) return ["lv-au", `Solde insuffisant : ${soldeConges(e)} jours disponibles pour ${j} demandés.`];
     LEAVES.unshift({e:e.prenom, type:v("lv-type"), du:v("lv-du"), au:v("lv-au"), j, statut:"En attente", motif:v("lv-motif") || v("lv-type")});
     render(); toast(`Demande de ${j} jour${j>1?"s":""} enregistrée pour ${fullName(e)}.`);
-  });
+  }, (v, msg) => { const e = byId(v("lv-emp")); msg("lv-emp", `Solde de congé annuel : ${soldeConges(e)} jours`);
+    const ok = v("lv-du") && v("lv-au") && v("lv-au") >= v("lv-du"); const j = ok ? workdays(v("lv-du"), v("lv-au")) : 0;
+    msg("lv-au", ok ? `${j} jour${j>1?"s":""} ouvré${j>1?"s":""}` + (v("lv-type") === "Congé annuel" ? ` · reste ${Math.max(0, soldeConges(e) - j)} après validation` : "") : ""); });
 }
 function openOffre() {
   modal("Publier une offre d'emploi", `
     <div class="field full"><label for="of-t">Intitulé du poste</label><input class="input" id="of-t" value="Gestionnaire de stock"></div>
     <div class="field"><label for="of-s">Site</label><select class="select" id="of-s">${["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].map(x=>`<option>${x}</option>`).join("")}</select></div>
     <div class="field"><label for="of-n">Nombre de postes</label><input class="input num" id="of-n" type="number" min="1" value="1"></div>`, v => {
-    if (!v("of-t")) return "Indiquez l'intitulé du poste.";
+    if (!v("of-t")) return ["of-t", "Indiquez l'intitulé du poste."];
     OFFRES.push({t:v("of-t"), site:v("of-s"), n:Math.max(1, +v("of-n") || 1)}); render(); toast(`Offre « ${v("of-t")} » publiée.`);
   });
 }
@@ -1342,7 +1435,7 @@ function openCand() {
     <div class="field full"><label for="cd-n">Nom complet</label><input class="input" id="cd-n" value="Nathalie Kabedi"></div>
     <div class="field full"><label for="cd-o">Offre</label><select class="select" id="cd-o">${OFFRES.map((o,i)=>`<option value="${i}">${esc(o.t)} · ${o.site}</option>`).join("")}</select></div>
     <div class="field"><label for="cd-sc">Score d'adéquation (0–100)</label><input class="input num" id="cd-sc" type="number" min="0" max="100" value="72"></div>`, v => {
-    if (!v("cd-n")) return "Indiquez le nom du candidat."; const o = OFFRES[+v("cd-o")];
+    if (!v("cd-n")) return ["cd-n", "Indiquez le nom du candidat."]; const o = OFFRES[+v("cd-o")];
     RECRU.push({s:"Candidatures", n:v("cd-n"), p:`${o.t} · ${o.site}`, sc:Math.min(100, Math.max(0, +v("cd-sc") || 0))}); render(); toast(`${v("cd-n")} ajouté(e) au pipeline.`);
   });
 }
@@ -1354,7 +1447,7 @@ function downloadCSV(name, rows) {
 function csvPaie() { downloadCSV("journal-paie-2026-11.csv", [["Matricule","Nom","Poste","Catégorie","Base","Absences (j)","H. sup + primes","Brut imposable","CNSS 5 %","IPR","Indemnités","Mutuelle (salarié)","Avance","Net à payer","Charges patronales","Coût employeur"], ...EMPS.map(e => { const c = calc(e); return [e.id, fullName(e), e.poste, GRILLE[e.cat][0], e.base, c.absJ, c.hs + c.prime, c.brutImp, c.cnss, c.ipr, c.indemn, c.mutSal, c.avance, c.net, c.charges, c.cout]; })]); }
 function csvDecl() { const t = totals(); downloadCSV("declarations-2026-11.csv", [["Rubrique","Organisme","Montant (CDF)","Échéance"],["CNSS part salariale","CNSS",t.cnss,"15/12/2026"],["CNSS part patronale","CNSS",t.cnssPat,"15/12/2026"],["IPR","DGI",t.ipr,"15/12/2026"],["IERE","DGI",t.iere,"15/12/2026"],["INPP","INPP",t.inpp,"15/12/2026"],["ONEM","ONEM",t.onem,"15/12/2026"]]); }
 
-const STORE = "mosala-demo-v2";
+const STORE = "mosala-demo-v3";
 function save() { try { localStorage.setItem(STORE, JSON.stringify({EMPS, LEAVES, ATT, RECRU, OFFRES, POINTAGES, CLAIMS, SORTIES, MUT, P:{...P, bareme:undefined}, USERS, PROFILS, ME, S:{paieValidee:S.paieValidee, envoyes:S.envoyes, dc:S.dc, user:S.user, audit:S.audit}})); } catch (e) {} }
 function load() {
   let d; try { d = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { d = null; } if (!d) return;
@@ -1382,11 +1475,9 @@ const USERS = [
   {nom:"Esther Mwamba", email:"e.mwamba@lualaba-demo.cd", profil:"drh", actif:true, last:"Aujourd'hui, 16:12", mfa:true},
   {nom:"Jean-Pierre Mukendi", email:"jp.mukendi@lualaba-demo.cd", profil:"admin", actif:true, last:"Hier, 18:40", mfa:true},
   {nom:"Nadège Mbombo", email:"n.mbombo@lualaba-demo.cd", profil:"paie", actif:true, last:"Aujourd'hui, 15:03", mfa:true},
-  {nom:"Rachel Mujinga", email:"r.mujinga@lualaba-demo.cd", profil:"drh", actif:true, last:"Il y a 3 jours", mfa:false},
-  {nom:"Christian Ilunga", email:"c.ilunga@lualaba-demo.cd", profil:"manager", actif:true, last:"Aujourd'hui, 09:27", mfa:false},
-  {nom:"Blaise Katumba", email:"b.katumba@lualaba-demo.cd", profil:"manager", actif:true, last:"Il y a 2 jours", mfa:false},
-  {nom:"Josué Mumbere", email:"j.mumbere@lualaba-demo.cd", profil:"salarie", actif:true, last:"Il y a 5 jours", mfa:false},
-  {nom:"Prisca Mayele", email:"p.mayele@lualaba-demo.cd", profil:"salarie", actif:false, last:"Il y a 2 mois", mfa:false}
+  {nom:"Luc Vandermeersch", email:"l.vandermeersch@lualaba-demo.cd", profil:"manager", actif:true, last:"Aujourd'hui, 09:27", mfa:false},
+  {nom:"Junior Kanku", email:"j.kanku@lualaba-demo.cd", profil:"salarie", actif:true, last:"Il y a 5 jours", mfa:false},
+  {nom:"Fiston Ngoy", email:"f.ngoy@lualaba-demo.cd", profil:"salarie", actif:false, last:"Il y a 2 mois", mfa:false}
 ];
 const ME = {tel:"+243 81 555 0101", langue:"Français", notifs:{conges:true, contrats:true, fiscal:true, mutuelle:false}};
 const curUser = () => USERS[S.user || 0] || USERS[0];
@@ -1417,7 +1508,7 @@ V.profils = () => {
   <section class="grid g-2">
     <div class="card" style="align-self:start"><div class="card-head"><h3>Journal des accès</h3><span class="sub">Traçabilité des actions sensibles</span></div>
       <div class="tbl-wrap"><table><thead><tr><th>Quand</th><th>Utilisateur</th><th>Action</th></tr></thead><tbody>
-      ${(S.audit || []).concat([["Aujourd'hui, 16:12","Esther Mwamba","Validation de la paie de novembre"],["Aujourd'hui, 15:03","Nadège Mbombo","Export de la déclaration CNSS"],["Aujourd'hui, 09:27","Christian Ilunga","Approbation d'un congé (Opérations)"],["Hier, 18:40","Jean-Pierre Mukendi","Mise à jour du taux de change"],["Il y a 3 jours","Rachel Mujinga","Consultation du dossier LLM-1012"]]).slice(0,8).map(r => `<tr><td>${r[0]}</td><td><b style="font-weight:600">${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join("")}
+      ${(S.audit || []).concat([["Aujourd'hui, 16:12","Esther Mwamba","Validation de la paie de novembre"],["Aujourd'hui, 15:03","Nadège Mbombo","Export de la déclaration CNSS"],["Aujourd'hui, 09:27","Luc Vandermeersch","Approbation d'un congé (Opérations)"],["Hier, 18:40","Jean-Pierre Mukendi","Mise à jour du taux de change"],["Il y a 3 jours","Esther Mwamba","Consultation du dossier LLM-1005"]]).slice(0,8).map(r => `<tr><td>${r[0]}</td><td><b style="font-weight:600">${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join("")}
       </tbody></table></div></div>
     <div class="card" style="align-self:start"><div class="card-head"><h3>Mon profil</h3><span class="right pill info">${PROFILS.find(x=>x.id===u.profil).nom}</span></div>
       <form class="form" id="me-form" novalidate>
@@ -1450,9 +1541,10 @@ function openInvite() {
     <div class="field full"><label for="iv-nom">Nom complet</label><input class="input" id="iv-nom" value="Héritier Kabamba"></div>
     <div class="field full"><label for="iv-mail">E-mail professionnel</label><input class="input" id="iv-mail" type="email" value="h.kabamba@lualaba-demo.cd"></div>
     <div class="field full"><label for="iv-prof">Profil</label><select class="select" id="iv-prof">${PROFILS.map(pr => `<option value="${pr.id}" ${pr.id==="manager"?"selected":""}>${pr.nom}</option>`).join("")}</select></div>`, v => {
-    if (!v("iv-nom") || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("iv-mail"))) return "Indiquez un nom et une adresse e-mail valide.";
+    if (!v("iv-nom")) return ["iv-nom", "Indiquez le nom de la personne invitée."];
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("iv-mail"))) return ["iv-mail", "Adresse e-mail invalide (ex. prenom.nom@entreprise.cd)."];
     logA(`Invitation de ${v("iv-nom")}`); USERS.push({nom:v("iv-nom"), email:v("iv-mail"), profil:v("iv-prof"), actif:true, last:"Invitation envoyée", mfa:false}); render(); toast(`Invitation envoyée à ${v("iv-mail")}.`);
-  });
+  }, (v, msg) => msg("iv-prof", PROFILS.find(p => p.id === v("iv-prof")).desc));
 }
 
 /* =========================================================
@@ -1476,7 +1568,7 @@ function openEmp(id, tab = "infos") {
       <div class="field"><label for="ed-hs">Heures supplémentaires</label><input class="input num" id="ed-hs" type="number" min="0" value="${e.hs || 0}"></div>
       <div class="field"><label for="ed-mut">Mutuelle santé</label><select class="select" id="ed-mut"><option value="">Non adhérent</option>${MUT.plans.map(pl=>`<option value="${pl.id}" ${e.mut===pl.id?"selected":""}>${pl.nom}</option>`).join("")}</select></div>
       <div class="field"><label for="ed-bq">Paiement</label><select class="select" id="ed-bq">${BANKS.map(b=>`<option ${e.banque===b?"selected":""}>${b}</option>`).join("")}</select></div>
-      <span class="err full" id="ed-err"></span>
+      <div class="full ed-live" id="ed-live" aria-live="polite"></div>
       <div class="full" style="display:flex;gap:10px;justify-content:flex-end"><button type="submit" class="btn primary">${IC.check}Enregistrer les modifications</button></div></form>`
     : tab === "contrat" ? `<div class="dl">
       <div><span>Type</span><b>${ctPill(e)}</b></div><div><span>Date d'embauche</span><b>${fdate(e.hire)}</b></div>
@@ -1499,40 +1591,118 @@ function openEmp(id, tab = "infos") {
     <div class="tabs" role="tablist">${[["infos","Informations"],["contrat","Contrat"],...(perm("paie") !== "none" ? [["paie","Paie"]] : []),...(perm("employes") === "edit" ? [["edit","Modifier"]] : [])].map(t => `<button role="tab" aria-selected="${tab===t[0]}" data-act="emp-tab" data-id="${e.id}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
     <div class="drawer-body">${body}</div></aside></div>`);
   const f = document.getElementById("edit-form");
-  if (f) f.addEventListener("submit", ev => { ev.preventDefault(); const g = id => document.getElementById(id).value;
-    const base = +g("ed-base"); if (base < smigMois()) { document.getElementById("ed-err").textContent = `Salaire inférieur au SMIG (${cdf(smigMois())} par mois).`; return; }
-    Object.assign(e, {poste:g("ed-poste").trim() || e.poste, base, prime:Math.max(0, +g("ed-prime")||0), enfants:Math.max(0, +g("ed-enf")||0), marie:g("ed-mar")==="1", transportJour:Math.max(0, +g("ed-tr")||0), hs:Math.max(0, +g("ed-hs")||0), mut:g("ed-mut")||null, banque:g("ed-bq")});
-    render(); openEmp(e.id, "paie"); toast(`Dossier de ${fullName(e)} mis à jour. Nouveau net : ${money(calc(e).net)}`); });
+  const draft = g => ({...e, poste:g("ed-poste").trim() || e.poste, base:+g("ed-base")||0, prime:Math.max(0, +g("ed-prime")||0), enfants:Math.max(0, +g("ed-enf")||0), marie:g("ed-mar")==="1", transportJour:Math.max(0, +g("ed-tr")||0), hs:Math.max(0, +g("ed-hs")||0), mut:g("ed-mut")||null, banque:g("ed-bq")});
+  if (f) { softFields(f); const g = id => document.getElementById(id).value; const c0 = calc(e);
+    const live = () => { const d = draft(g), c = calc(d), dn = c.net - c0.net, box = document.getElementById("ed-live");
+      fieldMsg("ed-base", d.base < smigMois() ? "" : `Minimum légal : ${cdf(smigMois())}`);
+      box.innerHTML = `<span>Net estimé</span><b class="num">${money(c.net)}</b><em class="${dn > 0 ? "up" : dn < 0 ? "down" : ""}">${dn ? (dn > 0 ? "+" : "−") + " " + money(Math.abs(dn)) : "inchangé"}</em><small>Coût employeur ${money(c.cout)}</small>`;
+      const v = box.querySelector(".num"); v.classList.remove("tick"); void v.offsetWidth; v.classList.add("tick"); };
+    f.addEventListener("input", live); f.addEventListener("change", live); live();
+  f.addEventListener("submit", ev => { ev.preventDefault();
+    const base = +g("ed-base"); if (base < smigMois()) { fieldBad("ed-base", `Inférieur au SMIG : minimum ${cdf(smigMois())} par mois.`); return; }
+    Object.assign(e, draft(g));
+    render(); openEmp(e.id, "paie"); toast(`Dossier de ${fullName(e)} mis à jour. Nouveau net : ${money(calc(e).net)}`); }); }
 }
 function openAdd(pre = {}) {
-  layer(`<div class="scrim modal-wrap" data-close><form class="modal" id="add-form" novalidate>
-    <div style="display:flex;align-items:center"><h2 style="font-size:20px">Nouvel employé</h2><button type="button" class="x" data-close aria-label="Fermer">×</button></div>
-    <div class="form">
-      <div class="field"><label for="a-pre">Prénom</label><input class="input" id="a-pre" required value="${esc(pre.prenom || "Patience")}"></div>
-      <div class="field"><label for="a-nom">Nom et post-nom</label><input class="input" id="a-nom" required value="${esc(pre.nom || "Mwanza Kilolo")}"></div>
-      <div class="field"><label for="a-poste">Poste</label><input class="input" id="a-poste" required value="${esc(pre.poste || "Assistante comptable")}"></div>
-      <div class="field"><label for="a-sexe">Sexe</label><select class="select" id="a-sexe"><option value="F">Femme</option><option value="M">Homme</option></select></div>
-      <div class="field"><label for="a-dept">Département</label><select class="select" id="a-dept">${Object.entries(D).map(([k,v])=>`<option value="${k}" ${k==="FIN"?"selected":""}>${v}</option>`).join("")}</select></div>
-      <div class="field"><label for="a-site">Site</label><select class="select" id="a-site">${["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].map(s=>`<option ${pre.site===s?"selected":""}>${s}</option>`).join("")}</select></div>
-      <div class="field"><label for="a-cat">Catégorie (grille 2026)</label><select class="select" id="a-cat">${Object.entries(GRILLE).filter(([k])=>k!=="HC").map(([k,v])=>`<option value="${k}" ${k==="SQ3"?"selected":""}>${v[0]} — ${nf0.format(v[1])} CDF/j</option>`).join("")}</select></div>
-      <div class="field"><label for="a-base">Salaire de base mensuel (CDF)</label><input class="input num" id="a-base" type="number" value="${GRILLE.SQ3[1]*26}"><span class="err" id="a-err"></span></div>
-      <div class="field"><label for="a-ct">Contrat</label><select class="select" id="a-ct"><option value="Essai">CDI avec période d'essai</option><option>CDI</option><option>CDD</option></select></div>
-      <div class="field"><label for="a-enf">Enfants à charge</label><input class="input num" id="a-enf" type="number" min="0" value="1"></div>
+  const st = {step: 0};
+  const STEPS = ["Identité", "Poste et contrat", "Rémunération"];
+  const cats = Object.entries(GRILLE).filter(([k]) => k !== "HC");
+  const matricule = "LLM-" + (Math.max(1000, ...EMPS.concat(SORTIES).map(x => +x.id.slice(4))) + 1);
+  layer(`<div class="scrim modal-wrap" data-close><form class="modal wiz" id="add-form" novalidate aria-labelledby="wiz-title">
+    <div class="wiz-head"><div><span class="eyebrow-s">Nouveau dossier · ${matricule}</span><h2 id="wiz-title" style="font-size:20px">Nouvel employé</h2></div><button type="button" class="x" data-close aria-label="Fermer">×</button></div>
+    <ol class="stepper" aria-label="Étapes">${STEPS.map((s, i) => `<li data-st="${i}"><i>${i + 1}</i><span>${s}</span></li>`).join("")}</ol>
+    <div class="wiz-body">
+      <div class="wiz-steps">
+        <fieldset class="wstep" data-step="0"><legend class="sr">Identité</legend><div class="form">
+          ${fld("a-pre", "Prénom", `<input class="input" id="a-pre" autocomplete="off" data-req="Indiquez le prénom." value="${esc(pre.prenom || "")}" placeholder="Patience">`)}
+          ${fld("a-nom", "Nom et post-nom", `<input class="input" id="a-nom" autocomplete="off" data-req="Indiquez le nom." value="${esc(pre.nom || "")}" placeholder="Mwanza Kilolo">`)}
+          ${fld("a-sexe", "Sexe", `<div class="seg" role="radiogroup" aria-label="Sexe"><label><input type="radio" name="a-sexe" value="F" checked><span>Femme</span></label><label><input type="radio" name="a-sexe" value="M"><span>Homme</span></label></div>`)}
+          ${fld("a-mar", "Situation familiale", `<div class="seg" role="radiogroup" aria-label="Situation familiale"><label><input type="radio" name="a-mar" value="0" checked><span>Célibataire</span></label><label><input type="radio" name="a-mar" value="1"><span>Marié(e)</span></label></div>`)}
+          ${fld("a-enf", "Enfants à charge", `<div class="stepnum"><button type="button" data-n="-1" aria-label="Un enfant de moins">−</button><input class="input num" id="a-enf" type="number" min="0" max="15" value="0" inputmode="numeric"><button type="button" data-n="1" aria-label="Un enfant de plus">+</button></div>`, "Ouvre droit aux allocations familiales.")}
+          ${fld("a-tel", "Téléphone", `<input class="input" id="a-tel" inputmode="tel" autocomplete="off" placeholder="+243 81 000 0000" data-pat="^\\\\+?[0-9 ]{9,16}$" data-patmsg="Format attendu : +243 81 000 0000.">`)}
+        </div></fieldset>
+        <fieldset class="wstep" data-step="1" hidden><legend class="sr">Poste et contrat</legend><div class="form">
+          ${fld("a-poste", "Poste", `<input class="input" id="a-poste" autocomplete="off" data-req="Indiquez le poste." value="${esc(pre.poste || "")}" placeholder="Assistante comptable">`, "", true)}
+          ${fld("a-dept", "Département", `<select class="select" id="a-dept">${Object.entries(D).map(([k, v]) => `<option value="${k}" ${k === "FIN" ? "selected" : ""}>${v}</option>`).join("")}</select>`)}
+          ${fld("a-site", "Site", `<select class="select" id="a-site">${["Kinshasa","Kolwezi","Lubumbashi","Matadi","Goma"].map(s => `<option ${pre.site === s ? "selected" : ""}>${s}</option>`).join("")}</select>`)}
+          ${fld("a-ct", "Contrat", `<div class="seg" role="radiogroup" aria-label="Contrat"><label><input type="radio" name="a-ct" value="Essai" checked><span>CDI + essai</span></label><label><input type="radio" name="a-ct" value="CDI"><span>CDI</span></label><label><input type="radio" name="a-ct" value="CDD"><span>CDD</span></label></div>`, "", true)}
+          ${fld("a-hire", "Date d'embauche", `<input class="input" id="a-hire" type="date" value="2026-12-01">`)}
+          ${fld("a-cat", "Catégorie (grille 2026)", `<select class="select" id="a-cat">${cats.map(([k, v]) => `<option value="${k}" ${k === "SQ3" ? "selected" : ""}>${v[0]} · ${nf0.format(v[1])} CDF/j</option>`).join("")}</select>`, "Fixe le salaire minimum du poste.")}
+        </div></fieldset>
+        <fieldset class="wstep" data-step="2" hidden><legend class="sr">Rémunération</legend><div class="form">
+          ${fld("a-base", "Salaire de base mensuel (CDF)", `<div class="money-in"><input class="input num" id="a-base" type="number" min="0" step="1000" inputmode="numeric" value="${GRILLE.SQ3[1] * 26}"><span>CDF</span></div>`, "", true)}
+          ${fld("a-prime", "Prime mensuelle (CDF)", `<div class="money-in"><input class="input num" id="a-prime" type="number" min="0" step="1000" inputmode="numeric" value="0"><span>CDF</span></div>`)}
+          ${fld("a-mut", "Mutuelle santé", `<select class="select" id="a-mut"><option value="">Aucune</option>${MUT.plans.map(p => `<option value="${p.id}" ${p.id === "ESS" ? "selected" : ""}>${p.nom}</option>`).join("")}</select>`)}
+          ${fld("a-bq", "Mode de paiement", `<select class="select" id="a-bq">${["Rawbank","Equity BCDC","TMB","Ecobank","M-Pesa","Airtel Money","Orange Money"].map(b => `<option>${b}</option>`).join("")}</select>`)}
+        </div></fieldset>
+      </div>
+      <aside class="wiz-prev" aria-live="polite">
+        <div class="pv-who"><div class="avatar pv-av">··</div><div><b class="pv-name">Nouveau salarié</b><span class="pv-sub">Poste à préciser</span></div></div>
+        <div class="pv-pills"></div>
+        <div class="pv-net"><span>Net estimé</span><b class="num pv-netv">—</b><small class="num pv-alt"></small></div>
+        <div class="pv-rows"></div>
+      </aside>
     </div>
-    <div class="note">Le salaire de base est pré-rempli à partir de la grille catégorielle. Essayez une valeur inférieure à ${cdf(smigMois())} pour voir le contrôle SMIG.</div>
-    <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" data-close>Annuler</button><button type="submit" class="btn primary">${IC.check}Enregistrer le dossier</button></div>
+    <div class="wiz-foot"><button type="button" class="btn" data-wiz="prev">Précédent</button><span class="wiz-hint">Entrée pour continuer</span><button type="button" class="btn primary" data-wiz="next">Continuer</button><button type="submit" class="btn primary" data-wiz="save" hidden>${IC.check}Créer le dossier</button></div>
   </form></div>`);
-  document.getElementById("a-cat").addEventListener("change", ev => { document.getElementById("a-base").value = GRILLE[ev.target.value][1] * 26; });
-  document.getElementById("add-form").addEventListener("submit", ev => {
-    ev.preventDefault(); const v = id => document.getElementById(id).value.trim();
-    const base = +v("a-base"); const err = document.getElementById("a-err");
-    if (!v("a-pre") || !v("a-nom") || !v("a-poste")) { err.textContent = "Renseignez le prénom, le nom et le poste."; return; }
-    if (base < smigMois()) { err.textContent = `Salaire inférieur au SMIG (${cdf(smigMois())} par mois). Augmentez le montant.`; return; }
-    const ct = v("a-ct");
-    const e = { mut:"ESS", id:"LLM-" + (1001 + EMPS.length + SORTIES.length + 50), prenom:v("a-pre"), nom:v("a-nom"), sexe:v("a-sexe"), poste:v("a-poste"), dept:v("a-dept"), site:v("a-site"), cat:v("a-cat"), base, hire:"2026-12-01", contrat:ct, fin: ct==="CDI" ? null : ct==="CDD" ? "2027-11-30" : "2027-03-01", enfants:+v("a-enf")||0, marie:false, expat:false, nat:"Congolaise", hs:0, prime:0, transportJour:3000, avance:0, banque:"Rawbank", tel:"+243 81 000 0000", cnss:"En cours d'immatriculation", pris:0 };
-    EMPS.push(e); ATT[e.id] = DAYS.map(() => "P"); closeLayer(); render();
-    toast(`${fullName(e)} a été ajouté(e). Net estimé : ${money(calc(e).net)}`);
+  function fld(id, label, control, hint = "", wide = false) { return `<div class="field${wide ? " full" : ""}" data-f="${id}"><label for="${id}">${label}</label>${control}<span class="msg" id="${id}-msg">${hint}</span></div>`; }
+  const F = document.getElementById("add-form"), $ = id => document.getElementById(id);
+  const radio = n => (F.querySelector(`input[name="${n}"]:checked`) || {}).value;
+  const draft = () => { const ct = radio("a-ct"); return { mut: $("a-mut").value || null, id: matricule, prenom: $("a-pre").value.trim(), nom: $("a-nom").value.trim(), sexe: radio("a-sexe"), poste: $("a-poste").value.trim(), dept: $("a-dept").value, site: $("a-site").value, cat: $("a-cat").value, base: +$("a-base").value || 0, hire: $("a-hire").value || "2026-12-01", contrat: ct, fin: ct === "CDI" ? null : ct === "CDD" ? "2027-11-30" : "2027-03-01", enfants: Math.max(0, +$("a-enf").value || 0), marie: radio("a-mar") === "1", expat: false, nat: "Congolaise", hs: 0, prime: Math.max(0, +$("a-prime").value || 0), transportJour: 3000, avance: 0, banque: $("a-bq").value, tel: $("a-tel").value.trim() || "+243 81 000 0000", cnss: "En cours d'immatriculation", pris: 0 }; };
+  const minBase = () => Math.max(smigMois(), GRILLE[$("a-cat").value][1] * 26);
+  function check(el, show) {
+    const f = el.closest(".field"); if (!f) return true; const m = f.querySelector(".msg"); let bad = "";
+    if (el.dataset.req && !el.value.trim()) bad = el.dataset.req;
+    else if (el.dataset.pat && el.value.trim() && !new RegExp(el.dataset.pat).test(el.value.trim())) bad = el.dataset.patmsg;
+    else if (el.id === "a-base" && (+el.value || 0) < minBase()) bad = `Minimum ${cdf(minBase())} pour cette catégorie (SMIG et grille 2026).`;
+    if (show || f.classList.contains("is-bad")) { f.classList.toggle("is-bad", !!bad); f.classList.toggle("is-ok", !bad && !!el.value.trim()); if (m) { m.textContent = bad || m.dataset.hint || ""; } }
+    return !bad;
+  }
+  F.querySelectorAll(".msg").forEach(m => m.dataset.hint = m.textContent);
+  let lastNet = null;
+  function preview() {
+    const e = draft(), c = calc(e);
+    const nm = (e.prenom || e.nom) ? `${e.prenom} ${e.nom}`.trim() : "Nouveau salarié";
+    F.querySelector(".pv-av").textContent = ((e.prenom[0] || "") + (e.nom[0] || "")).toUpperCase() || "··";
+    F.querySelector(".pv-name").textContent = nm;
+    F.querySelector(".pv-sub").textContent = [e.poste || "Poste à préciser", D[e.dept], e.site].join(" · ");
+    F.querySelector(".pv-pills").innerHTML = `<span class="pill neutral">${matricule}</span><span class="pill info">${e.contrat === "Essai" ? "CDI · essai" : e.contrat}</span>${e.mut ? `<span class="pill copper">Mutuelle ${MUT.plans.find(p => p.id === e.mut).nom}</span>` : ""}${e.base >= minBase() ? '<span class="pill good">Conforme SMIG</span>' : '<span class="pill bad">Sous le minimum</span>'}`;
+    const nv = F.querySelector(".pv-netv"); nv.textContent = money(c.net); F.querySelector(".pv-alt").textContent = alt(c.net);
+    if (lastNet !== null && lastNet !== c.net) { nv.classList.remove("tick"); void nv.offsetWidth; nv.classList.add("tick"); } lastNet = c.net;
+    const r = (l, v) => `<div><span>${l}</span><b class="num">${money(v)}</b></div>`;
+    F.querySelector(".pv-rows").innerHTML = r("Brut imposable", c.brutImp) + r("CNSS salarié (5 %)", c.cnss) + r("IPR", c.ipr) + r("Allocations familiales", c.alloc) + `<hr>` + r("Coût employeur", c.cout);
+  }
+  function show(i) {
+    const prev = st.step; st.step = i;
+    F.querySelectorAll(".wstep").forEach(s => { const on = +s.dataset.step === i; s.hidden = !on; if (on) { s.classList.remove("in-l", "in-r"); void s.offsetWidth; s.classList.add(i >= prev ? "in-r" : "in-l"); } });
+    F.querySelectorAll(".stepper li").forEach(li => { const k = +li.dataset.st; li.classList.toggle("on", k === i); li.classList.toggle("done", k < i); li.setAttribute("aria-current", k === i ? "step" : "false"); });
+    F.querySelector('[data-wiz="prev"]').style.visibility = i ? "visible" : "hidden";
+    F.querySelector('[data-wiz="next"]').hidden = i === STEPS.length - 1; F.querySelector('.wiz-hint').textContent = i === STEPS.length - 1 ? "Vérifiez l'aperçu avant de créer" : "Entrée pour continuer"; F.querySelector('[data-wiz="save"]').hidden = i !== STEPS.length - 1;
+    const first = F.querySelector(`.wstep[data-step="${i}"] .input, .wstep[data-step="${i}"] .select`); if (first && prev !== i) setTimeout(() => first.focus({preventScroll: true}), 60);
+  }
+  function stepOk(i) { let ok = true, firstBad = null; F.querySelectorAll(`.wstep[data-step="${i}"] .input, .wstep[data-step="${i}"] .select`).forEach(el => { if (!check(el, true)) { ok = false; firstBad = firstBad || el; } }); if (firstBad) { firstBad.focus(); firstBad.closest(".field").classList.remove("shake"); void firstBad.offsetWidth; firstBad.closest(".field").classList.add("shake"); } return ok; }
+  F.addEventListener("input", ev => { if (ev.target.matches(".input,.select")) check(ev.target, false); preview(); });
+  F.addEventListener("change", ev => { if (ev.target.id === "a-cat") { const b = $("a-base"); b.value = Math.max(+b.value || 0, GRILLE[ev.target.value][1] * 26); check(b, true); } preview(); });
+  F.addEventListener("focusout", ev => { if (ev.target.matches(".input") && ev.target.value.trim()) check(ev.target, true); });
+  F.addEventListener("click", ev => {
+    const n = ev.target.closest("[data-n]"); if (n) { const i = $("a-enf"); i.value = Math.min(15, Math.max(0, (+i.value || 0) + +n.dataset.n)); preview(); return; }
+    const w = ev.target.closest("[data-wiz]"); if (!w || w.type === "submit") return;
+    if (w.dataset.wiz === "next" && stepOk(st.step)) show(st.step + 1); if (w.dataset.wiz === "prev") show(st.step - 1);
   });
+  F.querySelectorAll(".stepper li").forEach(li => li.addEventListener("click", () => { const k = +li.dataset.st; if (k < st.step) show(k); else { for (let i = st.step; i < k; i++) if (!stepOk(i)) { show(i); return; } show(k); } }));
+  F.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches("input:not([type=radio])") && st.step < STEPS.length - 1) { ev.preventDefault(); F.querySelector('[data-wiz="next"]').click(); } });
+  F.addEventListener("submit", ev => {
+    ev.preventDefault(); for (let i = 0; i < STEPS.length; i++) if (!stepOk(i)) { show(i); return; }
+    const e = draft(); const btn = F.querySelector('[data-wiz="save"]'); btn.disabled = true; btn.classList.add("busy"); btn.innerHTML = `<span class="spin" aria-hidden="true"></span>Création du dossier…`;
+    setTimeout(() => {
+      EMPS.push(e); ATT[e.id] = DAYS.map(() => "P"); closeLayer();
+      if (S.view !== "employes") { S.view = "employes"; history.replaceState(null, "", "#employes"); }
+      FX = {flash: `[data-emp="${e.id}"]`}; render();
+      const row = document.querySelector(`[data-emp="${e.id}"]`); if (row) row.scrollIntoView({block: "center", behavior: "smooth"});
+      toast(`Dossier de ${fullName(e)} créé. Net estimé : ${money(calc(e).net)}`);
+    }, 420);
+  });
+  preview(); show(0);
 }
 
 /* =========================================================
@@ -1554,10 +1724,14 @@ function closeLayer() {
   L.classList.add("layer-closing"); layerTimer = setTimeout(done, 200);
 }
 let toastT; function toast(msg) { clearTimeout(toastT); const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role","status"); el.innerHTML = IC.check.replace("<svg",'<svg width="18" height="18"') + `<span>${esc(msg)}</span>`;
-  document.querySelectorAll(".toast").forEach(t => t.remove()); document.body.appendChild(el); toastT = setTimeout(() => el.remove(), 3600); }
+  document.querySelectorAll(".toast").forEach(t => t.remove()); document.body.appendChild(el); toastT = setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 220); }, 3600); }
 
+let lastView = null, FX = null;
 function render() {
   CHARTS.forEach(c => c.destroy()); CHARTS = [];
+  const entering = S.view !== lastView; lastView = S.view; const fx = FX; FX = null;
+  const VW = document.getElementById("view"); VW.classList.remove("enter", "fx-num"); void VW.offsetWidth;
+  CHART_ANIM = entering;
   renderNav();
   document.getElementById("rate-lbl").textContent = `1 USD = ${nf0.format(P.tauxUSD)} CDF`;
   document.getElementById("cur-cdf").setAttribute("aria-pressed", S.cur === "CDF");
@@ -1567,6 +1741,7 @@ function render() {
   const ro = perm(S.view) === "view";
   document.getElementById("view").innerHTML = ((S.user || 0) !== 0 ? `<div class="ro-banner" style="background:var(--copper-soft);color:var(--copper)">${IC.users}<span>Aperçu en tant que <b>${esc(curUser().nom)}</b> (${esc(PROFILS.find(x => x.id === curUser().profil).nom)}).</span><button class="btn sm" style="margin-left:auto" data-act="back-admin">Revenir à mon compte</button></div>` : "") + (ro ? `<div class="ro-banner">${IC.shield}<span>Lecture seule : votre profil <b>${esc(PROFILS.find(x => x.id === curUser().profil).nom)}</b> peut consulter ce module sans le modifier.</span></div>` : "") + v();
   document.getElementById("view").classList.toggle("readonly", ro);
+  if (entering) VW.classList.add("enter"); else if (fx === "num") VW.classList.add("fx-num");
   if (v.after) v.after();
   if (S.view === "simulateur") { renderSim(); bindSim(); }
   if (S.view === "employes") bindEmpFilters();
@@ -1575,6 +1750,7 @@ function render() {
   if (S.view === "decompte") bindDecompte();
   if (S.view === "presences") { const f = document.getElementById("pt-form"); f.addEventListener("submit", ev => { ev.preventDefault(); const id = document.getElementById("pt-emp").value, type = document.getElementById("pt-type").value, h = document.getElementById("pt-h").value || "08:00";
     POINTAGES.unshift({e:id, type, h}); if (type === "Arrivée") ATT[id][DAYS.length - 1] = h > "08:15" ? "R" : "P"; render(); toast(`${type} de ${fullName(byId(id))} enregistrée à ${h}${type === "Arrivée" && h > "08:15" ? " (retard)" : ""}.`); }); }
+  if (fx && fx.flash) { const el = document.querySelector(fx.flash); if (el) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 750); } }
   save();
   if (S.view === "aide") { renderFAQ(); document.getElementById("faq-q").addEventListener("input", ev => { S.faqQ = ev.target.value; renderFAQ(); }); }
   if (S.view === "bulletins") document.getElementById("slip-sel").addEventListener("change", ev => { S.slip = +ev.target.value; render(); });
@@ -1596,7 +1772,7 @@ document.addEventListener("click", ev => {
   if (t.closest("[data-close]") && (t.hasAttribute("data-close") || t.closest("button[data-close]"))) { if (t === t.closest("[data-close]") || t.closest("button[data-close]")) { closeLayer(); return; } }
   const g = t.closest("[data-go]"); if (g) { ev.preventDefault(); go(g.dataset.go); return; }
   const cell = t.closest("[data-cell]"); if (cell && perm("presences") !== "edit") { toast("Votre profil ne permet pas de modifier la feuille de présence."); return; }
-  if (cell) { const [id, j] = cell.dataset.cell.split("|"); const order = ["P","R","A","M","C"]; ATT[id][+j] = order[(order.indexOf(ATT[id][+j]) + 1) % order.length]; render(); const x = ATT[id][+j]; toast(`${fullName(byId(id))}, ${DAYS[+j]} novembre : ${ATT_LBL[x]}${x === "A" ? ` · retenue de ${money(byId(id).base / P.joursMois)}` : ""}.`); return; }
+  if (cell) { const [id, j] = cell.dataset.cell.split("|"); const order = ["P","R","A","M","C"]; ATT[id][+j] = order[(order.indexOf(ATT[id][+j]) + 1) % order.length]; FX = {flash: `[data-cell="${cell.dataset.cell}"]`}; render(); const x = ATT[id][+j]; toast(`${fullName(byId(id))}, ${DAYS[+j]} novembre : ${ATT_LBL[x]}${x === "A" ? ` · retenue de ${money(byId(id).base / P.joursMois)}` : ""}.`); return; }
   const em = t.closest("[data-emp]"); if (em) { openEmp(em.dataset.emp); return; }
   const sl = t.closest("[data-slip]"); if (sl) { S.slip = +sl.dataset.slip; go("bulletins"); return; }
   const a = t.closest("[data-act]"); if (!a) return;
@@ -1652,13 +1828,13 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") closeLayer(); });
 document.getElementById("gsearch").addEventListener("keydown", ev => { if (ev.key === "Enter") { S.empFilter = {q: ev.target.value, dept:"", site:"", ct:""}; ev.target.value = ""; ev.target.blur(); go("employes"); } });
 document.addEventListener("keydown", ev => { if (ev.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && tourI < 0) { ev.preventDefault(); document.getElementById("gsearch").focus(); } });
-document.getElementById("cur-cdf").onclick = () => { S.cur = "CDF"; render(); };
-document.getElementById("cur-usd").onclick = () => { S.cur = "USD"; render(); };
+document.getElementById("cur-cdf").onclick = () => { if (S.cur === "CDF") return; S.cur = "CDF"; FX = "num"; render(); };
+document.getElementById("cur-usd").onclick = () => { if (S.cur === "USD") return; S.cur = "USD"; FX = "num"; render(); };
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== S.view && V[h]) go(h); });
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>', SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 function applyMode(m) { const r = document.documentElement; if (m === "dark") r.setAttribute("data-mode","dark"); else r.removeAttribute("data-mode"); r.style.colorScheme = m;
   const b = document.getElementById("mode-btn"); b.setAttribute("aria-label", m === "dark" ? "Passer en mode clair" : "Passer en mode sombre"); b.innerHTML = m === "dark" ? SUN : MOON; }
-function setMode(m) { applyMode(m); try { localStorage.setItem("mosala-mode", m); } catch (e) {} render(); }
+function setMode(m) { const H = document.documentElement; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { H.classList.add("theming"); setTimeout(() => H.classList.remove("theming"), 400); } applyMode(m); try { localStorage.setItem("mosala-mode", m); } catch (e) {} render(); }
 (function(){ let m = "light"; try { m = localStorage.getItem("mosala-mode") || "light"; } catch (e) {} applyMode(m); })();
 load();
 S.view = V[location.hash.slice(1)] ? location.hash.slice(1) : "dashboard";
